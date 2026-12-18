@@ -7,9 +7,145 @@
 .lower{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:14px}.tablewrap{overflow:auto;padding:10px 16px 15px}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}th{font:11px var(--mono);font-weight:400;color:var(--muted);padding:10px 7px;border-bottom:1px solid var(--line)}td{font:12px var(--mono);padding:12px 7px;border-bottom:1px solid #202b3b}td:first-child{font-family:var(--sans);color:var(--text)}td:last-child{padding-right:0}tr:last-child td{border:0}.actions{display:flex;gap:6px}.actions button{font-size:12px}.events{padding:9px 18px 15px;max-height:270px;overflow:auto;line-height:1.5}.event{padding:9px 0;border-bottom:1px solid var(--line);color:#c0cfdf;overflow-wrap:anywhere;font-size:12px}.event:last-child{border:0}.eventtime{font:10px var(--mono);color:var(--muted);display:block}.empty{color:var(--muted);padding:22px;font-size:13px}.bottomline{display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:11px;margin-top:16px}.toast{position:fixed;bottom:22px;right:22px;background:#10291e;border:1px solid #387a57;padding:12px 18px;border-radius:10px;display:none}
 @media(min-height:1250px){.plot{height:265px}}@media(max-width:1250px){.cards{grid-template-columns:repeat(4,1fr)}.shell{padding:18px}.lower{grid-template-columns:1fr}.plot{height:190px}}@media(max-width:760px){.top{align-items:flex-start}.topright{flex-direction:column;align-items:flex-end;gap:6px}.hero{align-items:flex-start;flex-direction:column}.hero-right{flex-wrap:wrap}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.charts,.lower{grid-template-columns:1fr}.shell{padding:12px}.panelhead{flex-wrap:wrap}.bottomline{display:block}.brand h1{font-size:18px}.brand h1 span{display:none}.local{font-size:10px}.hero h2{font-size:22px}}
 
-.gamebox{margin:0 0 16px;padding:17px 19px;background:linear-gradient(140deg,#13232c,#111a27);border:1px solid #305063;border-radius:14px}.gametop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.gametop h3{margin:4px 0;font-size:19px;letter-spacing:-.3px}.gametop small{color:var(--muted)}.gamecontrols{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gamecontrols input{background:#0b1521;border:1px solid #34485d;color:var(--text);border-radius:8px;padding:8px 11px;font:12px var(--mono);width:190px}.gamecontrols input:focus{outline:2px solid #6cafff}.gamecontrols .primary{background:#153e32;color:var(--green);border-color:#286357}.gamecontrols .recording{background:#3a232b;color:#ff8f9e;border-color:#69404a}.gamegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.gamecell{padding:10px 12px;border:1px solid #273c4d;background:#0e1925;border-radius:8px}.gamecell span{display:block;color:var(--muted);font-size:11px}.gamecell strong{display:block;font:600 19px var(--mono);color:var(--text);margin:7px 0 4px}.gamecell small{color:var(--muted);font-size:11px}.gamefoot{color:var(--muted);font-size:11px;line-height:1.55}.gameplot{height:170px}.gamebox .legend{padding-left:12px}.gamebox .panelhead{padding-left:12px}@media(max-width:850px){.gamegrid{grid-template-columns:repeat(2,1fr)}} 
+.gamebox{margin:0 0 16px;padding:17px 19px;background:linear-gradient(140deg,#13232c,#111a27);border:1px solid #305063;border-radius:14px}.gametop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.gametop h3{margin:4px 0;font-size:19px;letter-spacing:-.3px}.gametop small{color:var(--muted)}.gamecontrols{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gamecontrols input{background:#0b1521;border:1px solid #34485d;color:var(--text);border-radius:8px;padding:8px 11px;font:12px var(--mono);width:190px}.gamecontrols input:focus{outline:2px solid #6cafff}.gamecontrols .primary{background:#153e32;color:var(--green);border-color:#286357}.gamecontrols .recording{background:#3a232b;color:#ff8f9e;border-color:#69404a}.gamegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.gamecell{padding:10px 12px;border:1px solid #273c4d;background:#0e1925;border-radius:8px}.gamecell span{display:block;color:var(--muted);font-size:11px}.gamecell strong{display:block;font:600 19px var(--mono);color:var(--text);margin:7px 0 4px}.gamecell small{color:var(--muted);font-size:11px}.gamefoot{color:var(--muted);font-size:11px;line-height:1.55}.gameplot{height:170px}.gamebox .legend{padding-left:12px}.gamebox .panelhead{padding-left:12px}@media(max-width:850px){.gamegrid{grid-template-columns:repeat(2,1fr)}}
 .advanced-game{color:var(--muted);font-size:12px;margin:0 0 12px}.advanced-game summary{cursor:pointer}.advanced-row{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}.advanced-row input{background:#0b1521;border:1px solid #34485d;color:var(--text);border-radius:8px;padding:8px 11px;font:12px var(--mono);width:220px}.gamegrid.with-target{grid-template-columns:repeat(4,1fr)}.gamecell[hidden]{display:none}@media(max-width:850px){.gamegrid,.gamegrid.with-target{grid-template-columns:repeat(2,1fr)}}</style></head><body><main class="shell">
-<header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 17h6l4-9 5 17 4-10h7" stroke="#42e7ab" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="eyebrow">Network observatory</div><h1>LIBE / NOC <span>v0.8.0 GAMING</span></h1></div></div><div class="topright"><span class="local"><i class="dot good"></i>DESKTOP · LOCAL</span><span id="vpnBadge" class="local" style="border:1px solid #34485d;border-radius:8px;padding:7px 10px">VPN/TUN: проверка</span><span id="clock">Ожидание данных</span><button id="settings">⚙ Сеть</button><button id="minimize">В трей</button></div></header>
+<header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 17h6l4-9 5 17 4-10h7" stroke="#42e7ab" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="eyebrow">Network observatory</div><h1>LIBE / NOC <span>v0.9.0 INTELLIGENCE</span></h1></div></div><div class="topright"><span class="local"><i class="dot good"></i>DESKTOP · LOCAL</span><span id="vpnBadge" class="local" style="border:1px solid #34485d;border-radius:8px;padding:7px 10px">VPN/TUN: проверка</span><span id="clock">Ожидание данных</span><button id="settings">⚙ Сеть</button><button id="minimize">В трей</button></div></header><style>
+:root{--bg:#0b0b0c;--panel:#141415;--panel2:#101011;--line:#323234;--muted:#a4a4aa;--text:#fafafa}
+body{background:var(--bg)}button,#lab input,#lab select{background:#1b1b1d;border:1px solid #38383b;border-radius:6px;color:white;padding:9px 13px}button:hover{background:#303033}
+#tabs,.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0}
+#tabs{border-block:1px solid var(--line);padding:10px 0}#tabs button{background:none;border:none;color:#aaa}#tabs .on,#lab .primary{background:white;color:black}
+#lab{padding:10px 0}#lab h2{font-size:27px;font-weight:550;margin:8px 0}#lab small,#lab label,#lab time{color:#aaa;font:12px var(--mono)}#lab input[type=number]{width:82px}
+#mesh{display:grid;grid-template-columns:minmax(0,1fr) 286px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#map{width:100%;height:clamp(380px,55vh,800px);background:radial-gradient(#29292b 1px,transparent 1px) 0 0/19px 19px;cursor:grab;touch-action:none}
+#inspect,.fact{background:#151516;padding:20px;overflow-wrap:anywhere;line-height:1.6}#inspect b{display:block;font:17px var(--mono);margin:8px 0 20px}
+.fact{margin:8px 0;border-radius:8px}.fact strong{display:block;margin:6px 0;font-size:16px}#lab [hidden]{display:none!important}
+#map text{font:12px Consolas;fill:#eee;paint-order:stroke;stroke:#0b0b0c;stroke-width:5px}
+@media(max-width:850px){#mesh{grid-template-columns:1fr}}
+</style>
+<nav id="tabs"></nav>
+<div id="lab" hidden>
+<small id="signal">LOCAL / Загрузка…</small><h2 id="module"></h2>
+<div id="explore">
+<form class="tools" id="lookup"><input id="dest" required placeholder="IP или домен" maxlength="253"><button class="primary">Исследовать</button><button type="button" id="halt">Стоп</button><small id="progress"></small></form>
+<div class="tools"><select id="source"><option value="">Обзор + активные соседи</option><option>ICMP</option><option>ARP</option><option>NDP</option><option>ETW</option><option>Gateway</option></select><select id="paths"></select><input id="searchNode" placeholder="IP / ASN / оператор"><button id="minus">−</button><button id="plus">+</button><button id="fit">По центру</button><small id="counts"></small></div>
+<div id="mesh"><svg id="map"></svg><aside id="inspect"></aside></div>
+<p><small>━━ Последнее наблюдение · толщина — подтверждение логической связи　 ┄┄ История　 ··· Пропуск TTL　 ┄·┄ ETW / UDP　 /　 Стрелки показывают порядок ответов, физические связи неизвестны.</small></p>
+</div>
+<form id="prefs" class="tools"><label><input id="online" type="checkbox"> Автоматический ASN / BGP · отправлять публичные IP в RIPEstat</label><label>Макс. TTL <input type="number" id="ttl" min="1" max="255" required></label><label>Проб на хоп <input type="number" id="tries" min="1" max="5" required></label><label>Хранение, дней <input type="number" id="days" min="1" max="365" required></label><button class="primary">Сохранить</button><small>Blackbox · до 4096 событий</small></form>
+<form id="addNote" class="tools"><input id="note" placeholder="Что произошло?" maxlength="256" required><button>Добавить отметку</button></form>
+<div id="feed"></div></div>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),send=o=>window.chrome.webview.postMessage({cmd:'intel',...o}),names=['Overview','Live Monitor','Network Explorer','Network Detective','Blackbox','Sessions','Settings'];
+let tab=0,data,selected='',zoom=1,x=0,y=0,drag,initialized=false;
+const map=el('map'),date=t=>new Date(t).toLocaleString('ru-RU');
+function add(root,tag,str){let n=document.createElement(tag);n.textContent=str;root.append(n);return n}
+names.forEach((name,i)=>{
+ const b=add(el('tabs'),'button',name);b.className=i?'':'on';
+ b.onclick=()=>{
+ tab=i;for(let n of el('tabs').children)n.classList.toggle('on',n===b);
+ let lab=el('lab');lab.hidden=[0,1,5].includes(i);
+ for(let n=lab.nextElementSibling;n;n=n.nextElementSibling)if(!['SCRIPT','STYLE'].includes(n.tagName))n.style.setProperty('display',lab.hidden?'':'none',lab.hidden?'':'important');
+ if(lab.hidden){if(i)document.querySelector(i===1?'.gamebox':'#historyReload').scrollIntoView();else scrollTo(0,0);return}
+ el('module').textContent=name;el('explore').hidden=i!==2;el('prefs').hidden=i!==6;el('addNote').hidden=i!==4;
+ draw();send({});
+ }});
+function draw(){
+ if(!data)return;
+ const feed=el('feed');feed.replaceChildren();
+ el('signal').textContent=data.error||'LIBE NOC   /   LOCAL   /   0.9.0';
+ if(tab===6&&!initialized){for(let k of ['ttl','days','tries'])el(k).value=data[k];el('online').checked=data.online;initialized=true}
+ if(tab===3||tab===4){
+ let rows=tab===3?data.alerts:data.events;
+ if(!rows.length)add(feed,'p','Пока нет событий');
+ for(let e of rows){let a=add(feed,'div','');a.className='fact';add(a,'time',date(e.time)+'   /   '+e.kind);add(a,'strong',e.text);
+ if(e.cause){add(a,'div',e.scope+' · '+e.cause+' · уверенность '+e.confidence);add(a,'small','Также возможно — '+e.alternative);add(a,'div','→ '+e.action)}
+ } }
+ if(tab!==2)return;
+ let p=data.probe;el('progress').textContent=data.resolving?'DNS…':p.address?p.state+' · '+p.hops.length+' проб '+(p.warning||''):'Готов к исследованию';
+ let list=el('paths'),old=list.value,targets=[...new Set(data.paths.map(r=>r.text))];
+ if(list.options.length!==targets.length+1||targets.some((t,i)=>list.options[i+1]?.value!==t)){list.replaceChildren(new Option('Все маршруты',''),...targets.map(t=>new Option(t,t)));list.value=targets.includes(old)?old:''}
+ graph()
+}
+function graph(){
+ if(!data)return;
+ let expanded=new Set([...el("inspect").querySelectorAll("details[open]")].map(d=>d.dataset.key));
+ let nodes=new Map(),edges=new Map(),levels={},filter=el('searchNode').value.toLowerCase(),active=new Set();
+ function node(ip,level){if(!nodes.has(ip))nodes.set(ip,{ip,level,rows:[],index:levels[level]||0}),levels[level]=(levels[level]||0)+1;return nodes.get(ip)}
+ node('LOCAL',0);
+ let facts=new Map((data.links||[]).map(l=>[l.source+'|'+l.from+'>'+l.to,l]));
+ for(let r of data.paths){
+ if(!filter&&!el('source').value&&!el('paths').value&&['ARP','NDP'].includes(r.source)&&!r.hops[0].status.startsWith('Reachable'))continue;
+ if(el('source').value&&el('source').value!==(r.source||'ICMP'))continue;
+ if(el('paths').value&&el('paths').value!==r.text)continue;
+ if(filter&&![r.text,r.host,...r.hops.map(h=>h.address+' '+(data.owners[h.address]||''))].join(' ').toLowerCase().includes(filter))continue;
+ let routeId=(r.source||"ICMP")+r.text,current=!active.has(routeId);active.add(routeId);
+ let prev=['LOCAL'],last=0;
+ for(let ttl of new Set(r.hops.map(h=>h.ttl))){
+ let ips=new Set();
+ for(let h of r.hops.filter(h=>h.ttl===ttl&&h.address!=='*')){
+ ips.add(h.address);let n=node(h.address,ttl);n.rows.push({...h,time:r.time,source:r.source||"ICMP"});if(h.address===r.text)n.target=true,n.host=r.host||n.host;
+ }
+ if(!ips.size)continue;
+ for(let a of prev)for(let b of ips)if(a!==b){
+ let key=(r.source||'ICMP')+'|'+a+'>'+b,fact=facts.get(key);
+ if(!edges.has(key))edges.set(key,{a,b,current:fact?.current??current,gap:ttl-last>1,source:r.source,fact});
+ }
+ prev=[...ips];last=ttl;
+ }
+ }
+ el('counts').textContent=(nodes.size-1)+' узлов  /  '+active.size+' целей';
+ map.replaceChildren();let side=el('inspect');side.replaceChildren();
+ if(nodes.size===1){add(side,'b','Нет наблюдений в фильтре');add(side,'div','Введите адрес или запустите игровой сеанс.');return}
+ let W=map.clientWidth,H=map.clientHeight,step=Math.max(124,Math.min(190,(W-160)/Math.max(...Object.keys(levels))));
+ function svg(tag,attrs){let n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(let k in attrs)n.setAttribute(k,attrs[k]);map.append(n);return n}
+ for(let n of nodes.values()){n.x=x+(75+n.level*step)*zoom;n.y=y+H/2+(n.index-(levels[n.level]-1)/2)*112*zoom}
+ for(let e of edges.values()){
+ let a=nodes.get(e.a),b=nodes.get(e.b),c=e.current?'#ededed':'#727278',angle=Math.atan2(b.y-a.y,b.x-a.x);
+ let line=svg('line',{x1:a.x,x2:b.x,y1:a.y,y2:b.y,stroke:c,'stroke-width':e.fact?.state==='Подтверждённая'?3:1.5,'stroke-dasharray':e.source==='ETW'?'10 3 2 3':e.gap?'2 6':e.current?'':'7 6'});
+ if(e.fact){let title=document.createElementNS(map.namespaceURI,'title');title.textContent=e.fact.state+' · '+e.fact.score+'/100 · '+e.fact.reason;line.append(title)}
+ svg('path',{d:'M-6 -4L1 0L-6 4',fill:'none',stroke:c,transform:'translate('+((a.x+b.x)/2)+' '+((a.y+b.y)/2)+') rotate('+angle*180/Math.PI+')'})
+ }
+ if(!nodes.has(selected))selected=[...nodes.keys()][1];
+ for(let n of nodes.values()){
+ let sel=n.ip===selected;
+ if(sel)svg('circle',{cx:n.x,cy:n.y,r:21,fill:'#fff2',stroke:'#888'});
+ let dot=svg('circle',{cx:n.x,cy:n.y,r:11,stroke:'#eee','stroke-width':2,fill:n.target||sel?'white':'#101010',cursor:'pointer'});
+ dot.onclick=()=>{if(n.level){selected=n.ip;graph()}};
+ svg('text',{x:n.x,y:n.y+38,'text-anchor':'middle'}).textContent=n.ip;
+ }
+ let n=nodes.get(selected),info=data.nodes?.[selected],v=n.rows.map(h=>h.ms).filter(Number.isFinite);
+ add(side,'small','NODE   /   '+(n.ip.includes(':')?'IPv6':'IPv4'));add(side,'b',n.ip);
+ add(side,'div',n.host|| (['ARP','NDP'].includes(n.rows[0].source)?'Сосед Windows · '+n.rows[0].status:n.target?'Целевой адрес':'Промежуточный ответ'));
+ add(side,'div',data.owners[n.ip]||'ASN неизвестна');
+ add(side,'p',[...new Set(n.rows.map(h=>h.source))].join(' / ')+' · наблюдений '+(info?.count??n.rows.length));
+ for(let e of edges.values())if(e.b===n.ip&&e.fact){
+ let l=e.fact,d=add(side,'details','');d.dataset.key=l.source+l.from;d.open=expanded.has(d.dataset.key);add(d,'summary',l.source+' · '+l.state+' · '+l.score+'/100');
+ add(d,'div',l.from+' → '+l.to+' · '+l.reason);add(d,'small',l.count+' наблюдений · '+l.history.map(date).join(' / '))}
+
+ add(side,'small','ПЕРВЫЙ / ПОСЛЕДНИЙ');add(side,'div',date(info?.first??n.rows.at(-1).time));add(side,'div',date(info?.last??n.rows[0].time));
+ if(info?.state)add(side,'div',info.state);
+ if(v.length){add(side,'p','RTT min / avg / max · ms');add(side,'b',[info?.min??Math.min(...v),info?.avg??v.reduce((a,b)=>a+b)/v.length,info?.max??Math.max(...v)].map(i=>i.toFixed(1)).join(' / '));add(side,'small',v.slice(0,6).join(' → '))}
+ add(side,'p','');add(side,'button','Выбрать целью').onclick=()=>el('dest').value=n.ip
+}
+el('fit').onclick=()=>{zoom=1;x=y=0;graph()};
+function scale(f){let z=Math.max(.08,Math.min(4,zoom*f));x=map.clientWidth/2+(x-map.clientWidth/2)*z/zoom;y*=z/zoom;zoom=z;graph()}
+el('plus').onclick=()=>scale(1.2);el('minus').onclick=()=>scale(.8);
+map.onwheel=e=>{e.preventDefault();scale(e.deltaY>0?.9:1.1)};
+map.onpointerdown=e=>{if(e.target.tagName==='circle')return;map.setPointerCapture(e.pointerId);drag=[e.clientX-x,e.clientY-y]};
+map.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];graph()}};
+map.onlostpointercapture=()=>drag=null;
+el('source').onchange=el('paths').onchange=el('searchNode').oninput=graph;
+el('lookup').onsubmit=e=>{e.preventDefault();el('progress').textContent='Запуск…';send({target:el('dest').value})};
+el('halt').onclick=()=>send({stop:true});
+el('prefs').onsubmit=e=>{e.preventDefault();send({ttl:+el('ttl').value,tries:+el('tries').value,days:+el('days').value,online:el('online').checked})};
+el('addNote').onsubmit=e=>{e.preventDefault();send({note:el('note').value});el('note').value=''};
+window.chrome.webview.addEventListener('message',e=>{if(e.data.type==='intel'){data=e.data;draw()}});
+setInterval(()=>{if(!el('lab').hidden&&tab!==6&&!document.hidden)send({})},4000);
+window.addEventListener('resize',()=>{if(tab===2)graph()})
+})();
+</script>
+
 <section class="hero" id="hero"><div><div class="eyebrow" id="statusTitle">LIVE MONITOR</div><h2 id="statusText">Подключение к сборщику…</h2><p id="statusSub">Проверка локальных данных</p></div><div class="hero-right"><div><div class="hero-value" id="count">—/5</div><div class="hero-small">узлов отвечают</div></div><div class="periods" aria-label="Период"><button data-min="15" class="active">15 мин</button><button data-min="60">1 час</button><button data-min="360">6 часов</button><button data-min="1440">24 часа</button></div></div></section>
 <div class="cards" id="cards"></div>
 <section class="gamebox"><div class="gametop"><div><div class="eyebrow">Game diagnostic / 1 second</div><h3>Игровой сеанс</h3><small id="gameStatus">RX/TX и шлюз уже измеряются каждую секунду. Запусти сеанс перед игрой.</small></div><div class="gamecontrols"><button id="gameStart" class="primary">Начать сеанс</button><button id="gameMark" disabled>Отметить лаг</button></div></div><div class="gamecell" style="margin-bottom:10px"><span>АВТООПРЕДЕЛЕНИЕ / UDP</span><strong id="flowEndpoint">Ожидание запуска сеанса</strong><small id="flowStatus">Запусти сеанс, затем переключись в игру.</small><div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:8px"><span id="flowRx">RX —</span><span id="flowTx">TX —</span><span id="flowGap">Интервалы UDP —</span></div><small>Пассивные метаданные Windows. Узел может быть ретранслятором, не конечным сервером. Интервалы пакетов — не сетевой джиттер и не пинг игры.</small></div><div class="gamecell" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span>МАРШРУТ ДО ИГРОВОГО УЗЛА / ICMP</span><button id="traceAgain" disabled>Обновить маршрут</button></div><strong id="routeAdapter">Ожидание UDP-узла</strong><small id="routeStatus">Трассировка запускается автоматически при обнаружении адреса.</small><small id="routeVpn" style="display:block;margin-top:4px">Системный маршрут и VPN/TUN: проверка</small><div id="routeHops" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div><small id="routeWarning" style="color:var(--yellow)"></small></div><div class="gamecell" style="margin-bottom:10px"><span>ИГРОВАЯ ТЕЛЕМЕТРИЯ / ИСТОЧНИК ИГРЫ</span><strong id="telemetryTitle">Нет данных от игры</strong><small id="telemetryStatus">RTT, потери и джиттер доступны только при наличии игровой телеметрии.</small><div id="telemetryValues" style="display:flex;gap:18px;flex-wrap:wrap;margin:8px 0"></div><details><summary style="cursor:pointer;color:var(--muted)">Подключить файл игровой телеметрии</summary><div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button id="telemetryFile">Выбрать CSV</button><button id="telemetryUnlink">Отключить CSV</button><small id="telemetryFileName">Файл не выбран</small></div><small style="display:block;margin-top:8px">CSV должен содержать unix_ms,game,endpoint,rtt_ms,rx_jitter_ms,tx_jitter_ms,rx_loss_pct,tx_loss_pct,rx_missed_pct,tx_missed_pct. Поддержка других экспортов добавляется отдельно. Показания HUD не считываются.</small></details></div><details class="advanced-game"><summary>Дополнительно: проверка конкретного игрового узла (необязательно)</summary><div class="advanced-row"><input id="gameTarget" placeholder="IPv4 узла, если известен" aria-label="IPv4 игрового узла" maxlength="15"><span>Оставь пустым для автоматического поиска. Ручной адрес имеет приоритет; ICMP не равен пингу игры.</span></div></details><div class="gamegrid" id="gameGrid"><div class="gamecell"><span>ШЛЮЗ / ICMP</span><strong id="gLan">—</strong><small id="gLanMeta">за последние 2 мин</small></div><div class="gamecell"><span>TCP ОРИЕНТИР / 1.1.1.1:443</span><strong id="gRef">—</strong><small id="gRefMeta">включается в сеансе</small></div><div class="gamecell" id="gameTargetCard" hidden><span>ИГРОВОЙ УЗЕЛ / ICMP</span><strong id="gServer">—</strong><small id="gServerMeta">укажи IPv4, если известен</small></div><div class="gamecell"><span>ЗАДЕРЖКА ПОД НАГРУЗКОЙ</span><strong id="gLoad">—</strong><small id="gLoadMeta">нужны пробы при простое и загрузке</small></div></div><div class="gamecell" style="margin-bottom:12px"><div class="panelhead" style="padding:0 0 8px"><h3>История и отчёт</h3><button id="historyReload">Обновить</button></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="historyPick" aria-label="Игровой сеанс" style="max-width:100%;background:#0b1521;color:var(--text);padding:8px;border:1px solid #34485d;border-radius:8px"></select><button id="historyOpen">Открыть сеанс</button><button id="historyLive">Текущий сеанс</button></div><div id="historyReport" style="margin-top:12px;color:var(--muted)">После завершения матча отчёт появится автоматически.</div><details class="advanced-game" style="margin-top:12px"><summary>Сравнить два сеанса (VPN / без VPN)</summary><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><select id="historyComparePick" style="max-width:100%;background:#0b1521;color:var(--text);padding:8px;border:1px solid #34485d;border-radius:8px"></select><button id="historyCompare">Сравнить с выбранным</button></div><div id="historyComparison" style="margin-top:10px;color:var(--muted)">Выбери два сеанса для сравнения.</div></details></div><div class="panelhead" style="padding-left:0"><h3 id="sessionGraphTitle">Графики текущего игрового сеанса</h3><div class="actions"><button data-session-window="180000">3 мин</button><button data-session-window="900000">15 мин</button><button data-session-window="0" class="active">Весь сеанс</button></div></div><div class="charts" style="margin-bottom:12px"><article class="chartcard"><div class="panelhead"><h3>Задержка сетевых проб</h3><span>мс</span></div><div class="plot gameplot" id="game"><svg></svg><div class="tooltip"></div></div><div class="legend" id="gameLegend"></div><small style="display:block;padding:0 12px 10px;color:var(--muted)">ICMP/TCP, не RTT игры. Синтетические ответы исключаются.</small></article><article class="chartcard"><div class="panelhead"><h3>Джиттер сетевых проб</h3><span>мс</span></div><div class="plot gameplot" id="probeJitter"><svg></svg><div class="tooltip"></div></div><div class="legend" id="probeJitterLegend"></div><small style="display:block;padding:0 12px 10px;color:var(--muted)">Средняя абсолютная разница соседних RTT, окно 30 проб.</small></article><article class="chartcard"><div class="panelhead"><h3>Неудачные сетевые пробы</h3><span>%</span></div><div class="plot gameplot" id="probeLoss"><svg></svg><div class="tooltip"></div></div><div class="legend" id="probeLossLegend"></div><small style="display:block;padding:0 12px 10px;color:var(--muted)">Не равно потерям UDP в игре; окно 30 проб.</small></article><article class="chartcard"><div class="panelhead"><h3>Игровой поток UDP</h3><span>пак/с</span></div><div class="plot gameplot" id="udpPps"><svg></svg><div class="tooltip"></div></div><div class="legend" id="udpPpsLegend"></div><small style="display:block;padding:0 12px 10px;color:var(--muted)">RX/TX выбранного процесса и удалённого узла.</small></article><article class="chartcard"><div class="panelhead"><h3>Интервалы игровых пакетов</h3><span>мс</span></div><div class="plot gameplot" id="udpGap"><svg></svg><div class="tooltip"></div></div><div class="legend" id="udpGapLegend"></div><small style="display:block;padding:0 12px 10px;color:var(--muted)">Максимальный наблюдаемый интервал RX/TX за 3 секунды; не односторонний джиттер.</small></article></div><details open class="tablecard" style="padding:10px 12px;margin-bottom:12px"><summary style="cursor:pointer;color:var(--text);font-size:13px;font-weight:600">Реальные показатели игры (требуется экспорт телеметрии)</summary><small style="color:var(--muted)">Без источника игра не предоставляет приложению RTT, джиттер и потери. Графики остаются пустыми, а не показывают нули.</small><div class="charts" style="margin-top:8px"><article class="chartcard"><div class="panelhead"><h3>Игровой RTT и джиттер</h3><span>мс</span></div><div class="plot gameplot" id="telemetryLatency"><svg></svg><div class="tooltip"></div></div><div class="legend" id="telemetryLatencyLegend"></div><small style="display:block;padding:0 12px 10px;color:var(--muted)">Только данные из подключённого источника игры.</small></article><article class="chartcard"><div class="panelhead"><h3>Игровые потери и пропуски</h3><span>%</span></div><div class="plot gameplot" id="telemetryLoss"><svg></svg><div class="tooltip"></div></div><div class="legend" id="telemetryLossLegend"></div><small style="display:block;padding:0 12px 10px;color:var(--muted)">Только данные из подключённого источника игры.</small></article></div></details><div class="gamefoot" id="gameNote">TCP-подключение — внешний ориентир, не пинг Valorant или CS2. ICMP к игровому IP может быть заблокирован; не заменяет внутриигровую телеметрию. Сеанс записывает данные и отметки в локальные CSV.</div></section>

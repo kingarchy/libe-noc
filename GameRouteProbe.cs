@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -30,17 +30,23 @@ internal sealed class GameRouteProbe:IDisposable {
       cancel=new CancellationTokenSource();local=cancel;lastStart=Now();result=current=new Result{address=target,busy=true,state="Трассировка ICMP (не UDP-маршрут)",at=Now()};}
     Task.Run(()=>Trace(ip,current,local.Token));
   }
+  internal Func<int,Hop> TestReply;
+  public static volatile int Limit=32,Tries=2; public Action<Result> Finished;
   void Trace(IPAddress ip,Result r,CancellationToken token){
     var hops=new List<Hop>();
     try{var adapter=BestAdapter(ip);lock(gate){if(result!=r)return;if(adapter!=null){r.adapter=adapter.Name;r.adapterType=adapter.NetworkInterfaceType.ToString();}else r.adapter="Не определён";}
-      for(int ttl=1;ttl<=18&&!token.IsCancellationRequested;ttl++){
-        var row=new Hop{ttl=ttl,address="*",status="Нет ответа"};bool end=false;
-        try{using(var ping=new Ping()){var sw=Stopwatch.StartNew();var reply=ping.Send(ip,500,new byte[24],new PingOptions(ttl,false));if(reply.Status==IPStatus.Success||reply.Status==IPStatus.TtlExpired||reply.Status==IPStatus.TtlReassemblyTimeExceeded){row.address=reply.Address==null?"*":reply.Address.ToString();row.ms=Math.Round(sw.Elapsed.TotalMilliseconds,1);row.status=reply.Status==IPStatus.Success?"Достигнут":"TTL";end=reply.Status==IPStatus.Success;}else if(reply.Status!=IPStatus.TimedOut){row.status=reply.Status.ToString();}}}catch{}
-        lock(gate){if(result!=r||token.IsCancellationRequested)return;hops.Add(row);r.hops=hops.ToArray();if(end){r.completed=true;if(ttl==1&&Public(ip)){r.suspicious=true;r.warning="Внешний адрес ответил при TTL=1: возможно, VPN/TUN или локальный ICMP-ответ. Это не подтверждённая сквозная задержка.";}break;}
-          if(hops.Count>=5&&hops.Skip(hops.Count-5).All(h=>h.address=="*")){r.warning="Промежуточные узлы не отвечают на ICMP. Это не доказывает потери игрового трафика.";break;}}
+      int limit=Limit,count=Tries,timeout=600;var seen=new HashSet<string>();bool end=false;
+      for(int ttl=1;ttl<=limit&&!token.IsCancellationRequested;ttl++){
+        for(int i=0;i<count;i++){if(token.WaitHandle.WaitOne(180))return;
+        var row=new Hop{ttl=ttl,address="*",status="Нет ответа"};
+        if(TestReply!=null){row=TestReply(ttl);end|=row.status=="Достигнут";}else try{using(var ping=new Ping()){var sw=Stopwatch.StartNew();var reply=ping.Send(ip,timeout,new byte[24],new PingOptions(ttl,false));if(reply.Status==IPStatus.Success||reply.Status==IPStatus.TtlExpired||reply.Status==IPStatus.TtlReassemblyTimeExceeded){row.address=reply.Address==null?"*":reply.Address.ToString();row.ms=Math.Round(sw.Elapsed.TotalMilliseconds,1);row.status=reply.Status==IPStatus.Success?"Достигнут":"TTL";timeout=Math.Min(1500,Math.Max(350,(int)row.ms.Value*4));end|=reply.Status==IPStatus.Success;}else if(reply.Status!=IPStatus.TimedOut){row.status=reply.Status.ToString();}else timeout=Math.Min(1500,timeout+150);}}catch(Exception ex){row.status=ex.GetType().Name;lock(gate)r.warning=ex.Message;}
+        if(seen.Contains(row.address))row.status+=" · повтор";
+        lock(gate){if(result!=r||token.IsCancellationRequested)return;hops.Add(row);r.hops=hops.ToArray();if(end&&i==count-1){r.completed=true;if(ttl==1&&Public(ip)){r.suspicious=true;r.warning="Внешний адрес ответил при TTL=1: возможно, VPN/TUN или локальный ICMP-ответ. Это не подтверждённая сквозная задержка.";}break;}
+          }}
+        if(end)break;foreach(var h in hops.Where(h=>h.ttl==ttl&&h.address!="*"))seen.Add(h.address);
       }
     }catch(Exception ex){lock(gate){if(result==r)r.warning=ex.Message;}}
-    finally{lock(gate){if(result==r){r.busy=false;r.state=token.IsCancellationRequested?"Остановлено":r.completed?"ICMP-маршрут получен":"ICMP-маршрут неполный";r.at=Now();}}}
+    finally{lock(gate){if(result==r){r.busy=false;r.state=token.IsCancellationRequested?"Остановлено":r.completed?"ICMP-маршрут получен":"ICMP-маршрут неполный";r.at=Now();}}if(!token.IsCancellationRequested&&r.hops.Length>0&&Finished!=null)Finished(r);}
   }
   public void Stop(){lock(gate){if(cancel!=null)cancel.Cancel();}}
   public void Reset(){lock(gate){if(cancel!=null)cancel.Cancel();result=new Result();lastStart=0;}}

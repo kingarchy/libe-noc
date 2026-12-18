@@ -6,7 +6,7 @@
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>LIBE-NOC</AssemblyName>
     <RootNamespace>LibeNoc</RootNamespace>
-    <Version>0.8.0</Version>
+    <Version>0.9.0</Version>
     <LangVersion>7.3</LangVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>

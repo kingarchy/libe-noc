@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -79,7 +79,16 @@ internal sealed class EmbeddedDashboard : IDisposable {
   async void Message(object sender,CoreWebView2WebMessageReceivedEventArgs e){try{
     if(e.Source!="about:blank"&&!e.Source.StartsWith("data:text/html",StringComparison.OrdinalIgnoreCase))return;
     var ser=new JavaScriptSerializer();var cmd=ser.Deserialize<Dictionary<string,object>>(e.WebMessageAsJson);object kindObj;if(!cmd.TryGetValue("cmd",out kindObj))return;string kind=kindObj as string;
-    if(kind=="data"){int m=Convert.ToInt32(cmd["minutes"]),token=Convert.ToInt32(cmd["token"]);if(!new[]{15,60,360,1440}.Contains(m))return;string body=await Task.Run(()=>data.Snapshot(m));if(view!=null&&!view.IsDisposed)view.CoreWebView2.PostWebMessageAsJson("{\"type\":\"data\",\"token\":"+token+",\"data\":"+body+"}");}
+    if(kind=="intel"){
+      var intel=fast.intel;
+      if(cmd.ContainsKey("stop"))fast.CancelTrace();
+      if(cmd.ContainsKey("target"))await intel.Explore(((string)cmd["target"]).Trim());
+      if(cmd.ContainsKey("days"))intel.Configure(Convert.ToInt32(cmd["ttl"]),Convert.ToInt32(cmd["tries"]),Convert.ToInt32(cmd["days"]),true,Convert.ToBoolean(cmd["online"]));
+      if(cmd.ContainsKey("note"))intel.Note("Mark",((string)cmd["note"]).Substring(0,Math.Min(256,((string)cmd["note"]).Length)));
+      string body=await Task.Run(()=>intel.Snapshot());
+      if(view!=null&&!view.IsDisposed)view.CoreWebView2.PostWebMessageAsJson(body);
+    }
+    else if(kind=="data"){int m=Convert.ToInt32(cmd["minutes"]),token=Convert.ToInt32(cmd["token"]);if(!new[]{15,60,360,1440}.Contains(m))return;string body=await Task.Run(()=>data.Snapshot(m));if(view!=null&&!view.IsDisposed)view.CoreWebView2.PostWebMessageAsJson("{\"type\":\"data\",\"token\":"+token+",\"data\":"+body+"}");}
     else if(kind=="historyList"){var items=await Task.Run(()=>SessionArchive.List(dir));var j=new JavaScriptSerializer();j.MaxJsonLength=8000000;if(view!=null&&!view.IsDisposed)view.CoreWebView2.PostWebMessageAsJson(j.Serialize(new {type="historyList",items=items}));} else if(kind=="historyGet"){string id=cmd["id"] as string;int token=Convert.ToInt32(cmd["token"]);var archive=await Task.Run(()=>SessionArchive.Load(dir,id));var j=new JavaScriptSerializer();j.MaxJsonLength=8000000;if(view!=null&&!view.IsDisposed)view.CoreWebView2.PostWebMessageAsJson(j.Serialize(new {type="historyGet",token=token,archive=archive}));} else if(kind=="historyCompare"){string aid=cmd["a"] as string,bid=cmd["b"] as string;int token=Convert.ToInt32(cmd["token"]);var pair=await Task.Run(()=>{var a=SessionArchive.Load(dir,aid);var b=SessionArchive.Load(dir,bid);a.graph=null;b.graph=null;return new[]{a,b};});var j=new JavaScriptSerializer();j.MaxJsonLength=8000000;if(view!=null&&!view.IsDisposed)view.CoreWebView2.PostWebMessageAsJson(j.Serialize(new {type="historyCompare",token=token,pair=pair}));} else if(kind=="fast"){int token=Convert.ToInt32(cmd["token"]);if(view!=null&&!view.IsDisposed)view.CoreWebView2.PostWebMessageAsJson("{\"type\":\"fast\",\"token\":"+token+",\"data\":"+fast.Snapshot()+"}");}
     else if(kind=="session"){object value;cmd.TryGetValue("target",out value);fast.Toggle(value as string);}
     else if(kind=="mark"){fast.Mark();} else if(kind=="trace"){fast.RepeatRoute();} else if(kind=="telemetryFile"){using(var dlg=new OpenFileDialog{Filter="CSV (*.csv)|*.csv",Title="Выбери файл игровой телеметрии (формат LIBE NOC)",CheckFileExists=true,Multiselect=false}){if(dlg.ShowDialog(owner)==DialogResult.OK)fast.SetTelemetryFile(dlg.FileName);}} else if(kind=="telemetryUnlink"){fast.SetTelemetryFile("");}

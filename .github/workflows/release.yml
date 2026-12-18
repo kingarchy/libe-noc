@@ -1,0 +1,49 @@
+name: Windows release build
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build LibeNoc.csproj -c Release
+      - name: Test and package
+        shell: pwsh
+        run: |
+          $bin = 'bin/Release/net48'
+          & "$bin/LIBE-NOC.exe" --test --offline | Out-Host
+          if ($LASTEXITCODE) { throw 'Tests failed' }
+          $xml = [xml](Get-Content LibeNoc.csproj -Raw)
+          $v = $xml.Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") { throw 'Tag/version mismatch' }
+          $sdk = "$HOME/.nuget/packages/microsoft.web.webview2/" + ($xml.Project.ItemGroup.PackageReference | Where-Object Include -eq Microsoft.Web.WebView2).Version
+          ./package.ps1 -Bin $bin -Sdk $sdk -Version $v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LIBE-NOC-win-x64
+          path: LIBE-NOC-*.zip*
+          if-no-files-found: error
+  publish:
+    needs: portable
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: LIBE-NOC-win-x64
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check LIBE-NOC-*.zip.sha256
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "LIBE NOC $GITHUB_REF_NAME — Network Intelligence" --notes-file CHANGELOG.md LIBE-NOC-*.zip LIBE-NOC-*.zip.sha256
