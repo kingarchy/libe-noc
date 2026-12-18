@@ -21,7 +21,7 @@ LIBE NOC is a local Windows tool for tracking connection problems while playing 
 
 ## Запуск / Quick start
 
-1. Build the application from the source below.
+1. Download LIBE-NOC-0.8.0-win-x64.zip from [Releases](https://github.com/kingarchy/libe-noc/releases). Extract all files into one folder. Alternatively, build from source below.
 2. Install Microsoft Edge WebView2 Runtime if it is missing.
 3. Right-click LIBE-NOC.exe → **Run as administrator / Запуск от имени администратора**.
 4. Start a game session in LIBE NOC and switch to the game. Endpoint detection requires sustained bidirectional UDP activity from the focused process.
@@ -36,7 +36,7 @@ dotnet restore
 dotnet build -c Release
 ```
 
-Launch `bin/Release/net48/LIBE-NOC.exe` (with the required WebView2 files from its build output) **as administrator**. This repository contains source code, not a prebuilt portable release.
+Launch `bin/Release/net48/LIBE-NOC.exe` (with the required WebView2 files from its build output) **as administrator**. For a ready-to-run ZIP, see [Releases](https://github.com/kingarchy/libe-noc/releases). The .NET SDK and Developer Pack are needed only for building from source.
 
 ## What the measurements mean
 
@@ -54,4 +54,4 @@ All diagnostics stay on the PC in the local `data/` folder. Settings, logs and C
 
 ## Project status
 
-Experimental, under active development. Feedback on different games, routes and VPN setups is welcome. No standalone binary release is included yet.
+Experimental, under active development. Feedback on different games, routes and VPN setups is welcome. The portable Windows x64 ZIP is distributed under Releases. No SDK is required for the ZIP; .NET Framework 4.8 Runtime and WebView2 Runtime must be installed.
