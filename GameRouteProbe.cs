@@ -1,0 +1,49 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.Linq;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
+
+internal sealed class GameRouteProbe:IDisposable {
+  public sealed class Hop {public int ttl;public string address,status;public double? ms;}
+  public sealed class Result {public string address="",adapter="",adapterType="",state="Ожидание игрового узла",warning="";public bool busy,completed,suspicious;public long at;public Hop[] hops=new Hop[0];}
+  readonly object gate=new object();Result result=new Result();CancellationTokenSource cancel;bool disposed;long lastStart;
+  static long Now(){return (long)(DateTime.UtcNow-new DateTime(1970,1,1,0,0,0,DateTimeKind.Utc)).TotalMilliseconds;}
+  [DllImport("iphlpapi.dll")] static extern uint GetBestInterface(uint address,out uint index);
+  [DllImport("iphlpapi.dll")] static extern uint GetBestInterfaceEx(byte[] address,out uint index);
+  internal static NetworkInterface BestAdapter(IPAddress ip){
+    try{uint idx,code;if(ip.AddressFamily==AddressFamily.InterNetwork){code=GetBestInterface(BitConverter.ToUInt32(ip.GetAddressBytes(),0),out idx);}
+      else{var a=new IPEndPoint(ip,0).Serialize();var b=new byte[a.Size];for(int i=0;i<b.Length;i++)b[i]=a[i];code=GetBestInterfaceEx(b,out idx);}if(code!=0)return null;
+      foreach(var n in NetworkInterface.GetAllNetworkInterfaces())try{var p=n.GetIPProperties();int? i=ip.AddressFamily==AddressFamily.InterNetwork?(int?)p.GetIPv4Properties().Index:p.GetIPv6Properties().Index;if(i==idx)return n;}catch{}
+    }catch{}return null;
+  }
+  static bool Public(IPAddress ip){var b=ip.GetAddressBytes();if(IPAddress.IsLoopback(ip)||ip.IsIPv6LinkLocal||ip.IsIPv6SiteLocal)return false;if(b.Length!=4)return (b[0]&0xfe)!=0xfc;return b[0]!=10&&b[0]!=127&&b[0]!=169&&!(b[0]==192&&b[1]==168)&&!(b[0]==172&&b[1]>=16&&b[1]<=31)&&!(b[0]==100&&b[1]>=64&&b[1]<=127);}
+  public Result Snapshot(){lock(gate){var s=result;return new Result{address=s.address,adapter=s.adapter,adapterType=s.adapterType,state=s.state,warning=s.warning,busy=s.busy,completed=s.completed,suspicious=s.suspicious,at=s.at,hops=s.hops.ToArray()};}}
+  public void Start(string target,bool force){IPAddress ip;if(!IPAddress.TryParse(target,out ip)||IPAddress.IsLoopback(ip))return;
+    Result current;CancellationTokenSource local;lock(gate){if(disposed)return;if(!force&&result.address==target&&Now()-result.at<90000)return;if(result.busy&&result.address==target)return;if(!force&&Now()-lastStart<15000)return;if(cancel!=null)cancel.Cancel();
+      cancel=new CancellationTokenSource();local=cancel;lastStart=Now();result=current=new Result{address=target,busy=true,state="Трассировка ICMP (не UDP-маршрут)",at=Now()};}
+    Task.Run(()=>Trace(ip,current,local.Token));
+  }
+  void Trace(IPAddress ip,Result r,CancellationToken token){
+    var hops=new List<Hop>();
+    try{var adapter=BestAdapter(ip);lock(gate){if(result!=r)return;if(adapter!=null){r.adapter=adapter.Name;r.adapterType=adapter.NetworkInterfaceType.ToString();}else r.adapter="Не определён";}
+      for(int ttl=1;ttl<=18&&!token.IsCancellationRequested;ttl++){
+        var row=new Hop{ttl=ttl,address="*",status="Нет ответа"};bool end=false;
+        try{using(var ping=new Ping()){var sw=Stopwatch.StartNew();var reply=ping.Send(ip,500,new byte[24],new PingOptions(ttl,false));if(reply.Status==IPStatus.Success||reply.Status==IPStatus.TtlExpired||reply.Status==IPStatus.TtlReassemblyTimeExceeded){row.address=reply.Address==null?"*":reply.Address.ToString();row.ms=Math.Round(sw.Elapsed.TotalMilliseconds,1);row.status=reply.Status==IPStatus.Success?"Достигнут":"TTL";end=reply.Status==IPStatus.Success;}else if(reply.Status!=IPStatus.TimedOut){row.status=reply.Status.ToString();}}}catch{}
+        lock(gate){if(result!=r||token.IsCancellationRequested)return;hops.Add(row);r.hops=hops.ToArray();if(end){r.completed=true;if(ttl==1&&Public(ip)){r.suspicious=true;r.warning="Внешний адрес ответил при TTL=1: возможно, VPN/TUN или локальный ICMP-ответ. Это не подтверждённая сквозная задержка.";}break;}
+          if(hops.Count>=5&&hops.Skip(hops.Count-5).All(h=>h.address=="*")){r.warning="Промежуточные узлы не отвечают на ICMP. Это не доказывает потери игрового трафика.";break;}}
+      }
+    }catch(Exception ex){lock(gate){if(result==r)r.warning=ex.Message;}}
+    finally{lock(gate){if(result==r){r.busy=false;r.state=token.IsCancellationRequested?"Остановлено":r.completed?"ICMP-маршрут получен":"ICMP-маршрут неполный";r.at=Now();}}}
+  }
+  public void Stop(){lock(gate){if(cancel!=null)cancel.Cancel();}}
+  public void Reset(){lock(gate){if(cancel!=null)cancel.Cancel();result=new Result();lastStart=0;}}
+  public void Dispose(){lock(gate){disposed=true;if(cancel!=null)cancel.Cancel();}}
+  public static void SelfTest(){if(Public(IPAddress.Parse("192.168.1.1"))||!Public(IPAddress.Parse("1.1.1.1")))throw new Exception("Route address test failed");var n=BestAdapter(IPAddress.Parse("1.1.1.1"));Console.WriteLine("Route metadata PASS, Windows adapter: "+(n==null?"unavailable":n.Name));}
+}

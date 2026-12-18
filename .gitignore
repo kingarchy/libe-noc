@@ -1,0 +1,32 @@
+# Personal configuration and recorded diagnostics
+settings.ini
+data/
+*.csv
+*.log
+# Build artifacts / local development
+bin/
+obj/
+.vs/
+packages/
+staging-*/
+backup-*/
+*.exe
+*.dll
+*.pdb
+*.zip
+*.nupkg
+*.b64
+*.user
+
+# Private traces, credentials, and local inputs
+*.etl
+*.pcap
+*.pcapng
+*.jsonl
+*.trace
+.env*
+*.pem
+*.key
+*.pfx
+*.p12
+test-data/
