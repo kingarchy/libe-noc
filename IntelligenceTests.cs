@@ -7,6 +7,7 @@ internal static class IntelligenceTests {
   return new Observation{source=source,time=time,text="192.0.2.1",hops=new[]{new GameRouteProbe.Hop{address="192.0.2.1",status=state,ttl=ttl}}};
  }
  public static void Run(bool live){
+  UiPreferences.SelfTest();
   long now=Blackbox.Now();
   var links=Topology.Build(new[]{Edge("ARP","Reachable",1,now),Edge("NDP","Stale",1,now-200000),Edge("ICMP","TTL",3,now),Edge("ICMP","TTL",3,now-1000),Edge("Gateway","Gateway",1,now)},now);
   Check(links.Select(l=>l.state).Distinct().Count()==4&&links.Single(l=>l.source=="ICMP").count==2,"Evidence aggregation");

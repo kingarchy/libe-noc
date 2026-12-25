@@ -67,7 +67,7 @@ internal sealed class PrefixLookup:IDisposable {
   if(ServicePointManager.SecurityProtocol!=SecurityProtocolType.SystemDefault)ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
   var request=(HttpWebRequest)WebRequest.Create("https://stat.ripe.net/data/prefix-overview/data.json?resource="+Uri.EscapeDataString(address));
   request.Timeout=request.ReadWriteTimeout=6000;request.AllowAutoRedirect=false;
-  request.UserAgent="LIBE-NOC/0.9.0";
+  request.UserAgent="LIBE-NOC/0.10.0";
   using(var response=request.GetResponse())
   using(var reader=new System.IO.StreamReader(response.GetResponseStream())){
    var data=new JavaScriptSerializer{MaxJsonLength=131072}.Deserialize<Reply>(reader.ReadToEnd()).data;
