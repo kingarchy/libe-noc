@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="232" viewBox="0 0 1200 232" role="img" aria-labelledby="title description">
+  <title id="title">LIBE / NOC</title>
+  <desc id="description">Network observatory. A pulse icon beside a network graph with one route highlighted in mint.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2=".3">
+      <stop stop-color="#081714"/>
+      <stop offset=".48" stop-color="#0b0c0e"/>
+      <stop offset="1" stop-color="#0c1219"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse" y="20">
+      <circle r="1.25" cx="12" cy="12" fill="#93b9bd" opacity=".24"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop offset=".31" stop-color="white" stop-opacity="0"/>
+      <stop offset=".58" stop-color="white"/>
+    </linearGradient>
+    <mask id="plot">
+      <rect width="1200" height="232" rx="22" fill="url(#fade)"/>
+    </mask>
+    <radialGradient id="signal">
+      <stop stop-color="#3afac2" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#3afac2" stop-opacity="0"/>
+    </radialGradient>
+    <g id="hop">
+      <circle r="10" fill="#0c1a17" stroke="#57ebba" stroke-width="3"/>
+      <circle r="3" fill="#baffea"/>
+    </g>
+    <g id="peer">
+      <circle r="7" fill="#10171e" stroke="#627689" stroke-width="2.5"/>
+    </g>
+  </defs>
+  <rect width="1200" height="232" rx="22" fill="url(#background)"/>
+  <rect width="1200" height="232" fill="url(#grid)" mask="url(#plot)"/>
+
+  <!-- The pulse and wordmark follow the desktop dashboard. -->
+  <rect x="60" y="68" width="96" height="96" rx="26" fill="#102e27" stroke="#28634e" stroke-width="2"/>
+  <path d="M3 17h6l4-9 5 17 4-10h7" transform="translate(68 76) scale(2.5)" fill="none" stroke="#42e7ab" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="188" y="88" fill="#56eab8" font-family="Consolas,monospace" font-size="18" letter-spacing="3.5">NETWORK OBSERVATORY</text>
+  <text x="184" y="163" fill="#f3f8f7" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="76" letter-spacing="-3">LIBE <tspan fill="#42e7ab">/</tspan> NOC</text>
+
+  <!-- Alternative paths and a gap in the lower route. -->
+  <g stroke="#495e72" stroke-width="2" fill="none">
+    <path d="M708 116 828 188 972 140 1092 188"/>
+    <path d="M612 116 708 44 828 68 948 20" stroke-dasharray="6 8"/>
+    <path d="M708 116 828 140 972 116 1092 188" stroke-dasharray="6 8"/>
+  </g>
+  <g>
+    <use href="#peer" x="708" y="44"/>
+    <use href="#peer" x="948" y="20"/>
+    <use href="#peer" x="828" y="140"/>
+    <use href="#peer" x="828" y="188"/>
+    <use href="#peer" x="972" y="140"/>
+    <use href="#peer" x="1092" y="188"/>
+  </g>
+  <circle cx="1092" cy="68" r="95" fill="url(#signal)"/>
+  <path d="M612 116H708L828 68 972 116 1092 68" fill="none" stroke="#53e8b6" stroke-width="3.5" stroke-linejoin="round"/>
+  <use href="#hop" x="612" y="116"/>
+  <use href="#hop" x="708" y="116"/>
+  <use href="#hop" x="828" y="68"/>
+  <use href="#hop" x="972" y="116"/>
+  <g transform="translate(1092 68)">
+    <circle r="39" fill="none" stroke="#55efbe" opacity=".25"/>
+    <circle r="25" fill="#123931" stroke="#55efbe" stroke-width="2" opacity=".8"/>
+    <circle r="12" fill="#6affcf"/>
+  </g>
+</svg>

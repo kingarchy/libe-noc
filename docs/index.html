@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>LIBE NOC · Windows</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 17h6l4-9 5 17 4-10h7" stroke="#42e7ab" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>LIBE <i>/</i> NOC</span>
+      </div>
+      <div class="group" id="languages">
+        <button lang="ru" aria-label="Русский" aria-pressed="true" value="ru">RU</button>
+        <button lang="en" aria-label="English" aria-pressed="false" value="en">EN</button>
+      </div>
+      <button id="theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+        <span>Тема</span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <small data-en="Network diagnostics  /  Windows x64">Диагностика сети  /  Windows x64</small>
+        <h1 data-en="What changed when the game lagged?">Что изменилось в сети в момент лага?</h1>
+        <p data-en="Mark a stutter while you play. After the match, line up that moment with route changes, traffic and probe latency.">Отметь лаг во время игры. После матча посмотри, как в этот момент менялись маршрут, трафик и время ответа на сетевые пробы.</p>
+      </div>
+      <div class="action">
+        <a class="download" href="https://github.com/kingarchy/libe-noc/releases/latest"><span data-en="Download from GitHub">Скачать на GitHub</span><span aria-hidden="true">↗</span></a>
+        <a href="#start" data-en="System requirements and setup ↓">Требования и запуск ↓</a>
+      </div>
+    </section>
+    <section aria-labelledby="galleryTitle" id="gallery">
+      <div class="caption">
+        <h2 id="galleryTitle" data-en="Explore the app">Интерфейс</h2>
+        <span data-en="v0.10.0 · Test data">v0.10.0 · Тестовые данные</span>
+      </div>
+      <div class="viewer">
+        <div id="views">
+          <button value="explorer" aria-pressed="true" data-en="Network map">Карта сети</button>
+          <button value="node" aria-pressed="false" data-en="Node details">Узел</button>
+          <button value="filtered" aria-pressed="false" data-en="Route filter">Фильтр маршрута</button>
+          <button value="detective" aria-pressed="false" data-en="Alerts">Аномалии</button>
+          <button value="blackbox" aria-pressed="false" data-en="Timeline">Журнал</button>
+        </div>
+        <button id="zoom" aria-haspopup="dialog">
+          <img src="shots/ru-dark/explorer.png" width="1440" height="900" alt="Карта сети">
+          <span data-en="Enlarge ⤢">Увеличить ⤢</span>
+        </button>
+        <div class="details">
+          <button class="prev">←</button>
+          <strong id="counter">01 / 05</strong>
+          <button class="next">→</button>
+          <p aria-live="polite" id="description"></p>
+        </div>
+      </div>
+    </section>
+    <section id="start">
+      <small>Windows 10 / 11 · x64</small>
+      <h2 data-en="Your first session">Первый сеанс</h2>
+      <ol>
+        <li><h3 data-en="Extract the ZIP">Распакуй ZIP</h3><p data-en="Choose a writable folder and keep the files together. You’ll need .NET Framework 4.8 and Microsoft Edge WebView2 Runtime. The experimental 0.10.0 build is unsigned.">Выбери папку с правом записи и оставь все файлы вместе. Понадобятся .NET Framework 4.8 и Microsoft Edge WebView2 Runtime. У экспериментальной сборки 0.10.0 нет цифровой подписи.</p></li>
+        <li><h3 data-en="Choose a target">Выбери цель</h3><p data-en="Trace an authorized IP or domain in Network Explorer with standard privileges. To detect game traffic automatically, run LIBE-NOC.exe as administrator, start a session and switch to the game.">Для трассировки разрешённого IP или домена на вкладке «Карта сети» хватит обычных прав. Для автоопределения игрового трафика запусти LIBE-NOC.exe от имени администратора, начни сеанс и переключись в игру.</p></li>
+        <li><h3 data-en="Check the timeline">Сверь события</h3><p data-en="Mark a lag, stop the session and open the report. Compare the graphs around your marker with a calmer stretch of the same session.">Отметь лаг, останови сеанс и открой отчёт. Сравни графики рядом с отметкой и на спокойном отрезке того же сеанса.</p></li>
+      </ol>
+    </section>
+    <aside>
+      <h2 data-en="Reading the results">Как читать результаты</h2>
+      <p data-en="ICMP and TCP probes cannot establish in-game UDP latency or packet loss. A silent hop may filter probes. The detected game endpoint may be a relay. Simultaneous events alone cannot explain a lag spike.">Пробы ICMP и TCP не показывают задержку и потери игровых UDP-пакетов. Узел может фильтровать пробы, а обнаруженный игровой адрес может принадлежать ретранслятору. Совпадение событий по времени не доказывает причину лага.</p>
+      <p data-en="Records stay in the local data/ folder. Optional RIPEstat queries send eligible public route IPs over HTTPS. This setting is off by default.">Записи остаются на компьютере в папке data/. Если включить запросы к RIPEstat, приложение передаст сервису подходящие публичные IP-адреса маршрута по HTTPS. По умолчанию эта функция выключена.</p>
+    </aside>
+  </main>
+  <footer class="wrap">
+    <strong>LIBE / NOC</strong>
+    <a href="https://github.com/kingarchy/libe-noc" data-en="Source code ↗">Исходный код ↗</a>
+    <a href="https://github.com/kingarchy/libe-noc/issues" data-en="Report an issue ↗">Сообщить об ошибке ↗</a>
+  </footer>
+  <dialog aria-labelledby="shotTitle">
+    <div class="dialogbar">
+      <strong id="shotTitle"></strong>
+      <button class="prev">←</button>
+      <button class="next">→</button>
+      <button id="close" data-en="Close ×">Закрыть ×</button>
+    </div>
+    <div class="scroll" tabindex="0"><img width="1440" height="900" alt=""></div>
+  </dialog>
+</body>
+</html>

@@ -33,15 +33,15 @@ internal sealed class NocConfig {
     return r;
   }
   public static NocConfig Edit(Form owner,NocConfig old){
-    using(var f=new Form{Text="LIBE NOC — цели мониторинга (не настройки роутера)",Width=610,Height=335,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,Font=new Font("Segoe UI",10),BackColor=Color.FromArgb(17,26,39),ForeColor=Color.White}){
+    using(var f=new Form{Text=UiPreferences.Tr("LIBE NOC — цели мониторинга (не настройки роутера)","LIBE NOC — Monitoring targets"),Width=610,Height=335,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,Font=new Font("Segoe UI",10),BackColor=UiPreferences.Light?Color.WhiteSmoke:Color.FromArgb(17,26,39),ForeColor=UiPreferences.Light?Color.FromArgb(18,34,41):Color.White}){
       var grid=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(18),ColumnCount=2,RowCount=5};grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,180));grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
       for(int i=0;i<3;i++)grid.RowStyles.Add(new RowStyle(SizeType.Absolute,46));grid.RowStyles.Add(new RowStyle(SizeType.Percent,100));grid.RowStyles.Add(new RowStyle(SizeType.Absolute,45));f.Controls.Add(grid);
-      var adapter=new ComboBox{Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDownList};adapter.Items.Add("Автоматически");foreach(var n in NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.NetworkInterfaceType!=NetworkInterfaceType.Loopback))if(!adapter.Items.Contains(n.Name))adapter.Items.Add(n.Name);if(old.Adapter!=""&&!adapter.Items.Contains(old.Adapter))adapter.Items.Add(old.Adapter);adapter.SelectedItem=old.Adapter==""?"Автоматически":old.Adapter;
+      var adapter=new ComboBox{Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDownList};adapter.Items.Add(UiPreferences.Tr("Автоматически","Automatic"));foreach(var n in NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.NetworkInterfaceType!=NetworkInterfaceType.Loopback))if(!adapter.Items.Contains(n.Name))adapter.Items.Add(n.Name);if(old.Adapter!=""&&!adapter.Items.Contains(old.Adapter))adapter.Items.Add(old.Adapter);adapter.SelectedItem=old.Adapter==""?UiPreferences.Tr("Автоматически","Automatic"):old.Adapter;
       var gateway=new TextBox{Dock=DockStyle.Fill,Text=old.Gateway};var upstream=new TextBox{Dock=DockStyle.Fill,Text=old.Upstream};
-      grid.Controls.Add(new Label{Text="Сетевой адаптер",AutoSize=true},0,0);grid.Controls.Add(adapter,1,0);grid.Controls.Add(new Label{Text="Шлюз (IPv4)",AutoSize=true},0,1);grid.Controls.Add(gateway,1,1);grid.Controls.Add(new Label{Text="Верхний шлюз (IPv4)",AutoSize=true},0,2);grid.Controls.Add(upstream,1,2);
-      var note=new Label{Text="Пустой шлюз определяется автоматически. Пустой верхний шлюз не проверяется. Настройки меняют только цели измерения, а не сеть Windows.",Dock=DockStyle.Fill,ForeColor=Color.LightGray};grid.Controls.Add(note,0,3);grid.SetColumnSpan(note,2);
-      var save=new Button{Text="Сохранить",Dock=DockStyle.Fill,DialogResult=DialogResult.None,ForeColor=Color.White,BackColor=Color.FromArgb(29,55,47),FlatStyle=FlatStyle.Flat};var cancel=new Button{Text="Отмена",Dock=DockStyle.Fill,DialogResult=DialogResult.Cancel,ForeColor=Color.White,BackColor=Color.FromArgb(30,43,59),FlatStyle=FlatStyle.Flat};NocConfig result=null;
-      save.Click+=(o,e)=>{string g=gateway.Text.Trim(),u=upstream.Text.Trim();if((g!=""&&!Ip(g))||(u!=""&&!Ip(u))){MessageBox.Show(f,"Введите действительный IPv4-адрес или оставьте поле пустым.");return;}result=new NocConfig{Adapter=adapter.SelectedIndex==0?"":(string)adapter.SelectedItem,Gateway=g,Upstream=u};try{result.Save();f.DialogResult=DialogResult.OK;f.Close();}catch(Exception ex){MessageBox.Show(f,ex.Message);result=null;}};
+      grid.Controls.Add(new Label{Text=UiPreferences.Tr("Сетевой адаптер","Network adapter"),AutoSize=true},0,0);grid.Controls.Add(adapter,1,0);grid.Controls.Add(new Label{Text=UiPreferences.Tr("Шлюз (IPv4)","Gateway (IPv4)"),AutoSize=true},0,1);grid.Controls.Add(gateway,1,1);grid.Controls.Add(new Label{Text=UiPreferences.Tr("Верхний шлюз (IPv4)","Upstream (IPv4)"),AutoSize=true},0,2);grid.Controls.Add(upstream,1,2);
+      var note=new Label{Text=UiPreferences.Tr("Пустой шлюз определяется автоматически. Пустой верхний шлюз не проверяется. Настройки меняют только цели измерения, а не сеть Windows.","Leave the gateway blank for automatic detection. A blank upstream disables that probe. Changes apply only to monitoring targets and leave Windows networking untouched."),Dock=DockStyle.Fill,ForeColor=UiPreferences.Light?Color.DarkSlateGray:Color.LightGray};grid.Controls.Add(note,0,3);grid.SetColumnSpan(note,2);
+      var save=new Button{Text=UiPreferences.Tr("Сохранить","Save"),Dock=DockStyle.Fill,DialogResult=DialogResult.None,ForeColor=Color.White,BackColor=Color.FromArgb(29,55,47),FlatStyle=FlatStyle.Flat};var cancel=new Button{Text=UiPreferences.Tr("Отмена","Cancel"),Dock=DockStyle.Fill,DialogResult=DialogResult.Cancel,ForeColor=Color.White,BackColor=Color.FromArgb(30,43,59),FlatStyle=FlatStyle.Flat};NocConfig result=null;
+      save.Click+=(o,e)=>{string g=gateway.Text.Trim(),u=upstream.Text.Trim();if((g!=""&&!Ip(g))||(u!=""&&!Ip(u))){MessageBox.Show(f,UiPreferences.Tr("Введите действительный IPv4-адрес или оставьте поле пустым.","Enter a valid IPv4 address or leave the field blank."));return;}result=new NocConfig{Adapter=adapter.SelectedIndex==0?"":(string)adapter.SelectedItem,Gateway=g,Upstream=u};try{result.Save();f.DialogResult=DialogResult.OK;f.Close();}catch(Exception ex){MessageBox.Show(f,ex.Message);result=null;}};
       grid.Controls.Add(cancel,0,4);grid.Controls.Add(save,1,4);f.AcceptButton=save;f.CancelButton=cancel;return f.ShowDialog(owner)==DialogResult.OK?result:null;
     }
   }
@@ -65,7 +65,7 @@ internal sealed class EmbeddedDashboard : IDisposable {
   public async void Show(){try{
     var userFolder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Libe-NOC","WebView2");
     var env=await CoreWebView2Environment.CreateAsync(null,userFolder,null);
-    if(owner.IsDisposed)return;view=new WebView2{Dock=DockStyle.Fill,Visible=true,DefaultBackgroundColor=Color.FromArgb(9,14,22)};owner.Controls.Add(view);view.BringToFront();view.CreateControl();
+    if(owner.IsDisposed)return;view=new WebView2{Dock=DockStyle.Fill,Visible=true,DefaultBackgroundColor=UiPreferences.Light?Color.WhiteSmoke:Color.FromArgb(9,14,22)};owner.Controls.Add(view);view.BringToFront();view.CreateControl();
     await view.EnsureCoreWebView2Async(env);if(owner.IsDisposed||view.IsDisposed)return;
     var core=view.CoreWebView2;core.Settings.AreDefaultContextMenusEnabled=false;core.Settings.AreHostObjectsAllowed=false;core.Settings.IsStatusBarEnabled=false;core.Settings.IsWebMessageEnabled=true;
     bool initialized=false;core.NavigationStarting+=(o,e)=>{bool local=e.Uri=="about:blank"||e.Uri.StartsWith("data:text/html",StringComparison.OrdinalIgnoreCase);if(initialized||!local)e.Cancel=true;};
@@ -74,12 +74,17 @@ internal sealed class EmbeddedDashboard : IDisposable {
     core.WebMessageReceived+=Message;
     string html;using(var stream=System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("LibeDashboard")){using(var reader=new StreamReader(stream,Encoding.UTF8))html=reader.ReadToEnd();}
     core.NavigationCompleted+=(o,e)=>{if(e.IsSuccess&&!owner.IsDisposed){initialized=true;fallback.Visible=false;view.Visible=true;view.BringToFront();}};
-    core.NavigateToString(html);
-  }catch(Exception ex){if(view!=null){view.Dispose();view=null;}fallback.Visible=true;MessageBox.Show(owner,"Встроенный интерфейс WebView2 недоступен. Монитор продолжит работу в стандартном окне. "+ex.Message,"LIBE NOC");}}
+    core.NavigateToString(UiPreferences.Initialize(html));
+  }catch(Exception ex){if(view!=null){view.Dispose();view=null;}fallback.Visible=true;MessageBox.Show(owner,UiPreferences.Tr("Встроенный интерфейс WebView2 недоступен. Монитор продолжит работу в стандартном окне. ","WebView2 is unavailable. Monitoring will continue in the standard window. ")+ex.Message,"LIBE NOC");}}
   async void Message(object sender,CoreWebView2WebMessageReceivedEventArgs e){try{
     if(e.Source!="about:blank"&&!e.Source.StartsWith("data:text/html",StringComparison.OrdinalIgnoreCase))return;
     var ser=new JavaScriptSerializer();var cmd=ser.Deserialize<Dictionary<string,object>>(e.WebMessageAsJson);object kindObj;if(!cmd.TryGetValue("cmd",out kindObj))return;string kind=kindObj as string;
-    if(kind=="intel"){
+    if(kind=="appearance"){
+      object language, theme;
+      if(cmd.TryGetValue("language",out language) && cmd.TryGetValue("theme",out theme))
+        UiPreferences.Save(language as string,theme as string);
+    }
+    else if(kind=="intel"){
       var intel=fast.intel;
       if(cmd.ContainsKey("stop"))fast.CancelTrace();
       if(cmd.ContainsKey("target"))await intel.Explore(((string)cmd["target"]).Trim());
@@ -91,7 +96,7 @@ internal sealed class EmbeddedDashboard : IDisposable {
     else if(kind=="data"){int m=Convert.ToInt32(cmd["minutes"]),token=Convert.ToInt32(cmd["token"]);if(!new[]{15,60,360,1440}.Contains(m))return;string body=await Task.Run(()=>data.Snapshot(m));if(view!=null&&!view.IsDisposed)view.CoreWebView2.PostWebMessageAsJson("{\"type\":\"data\",\"token\":"+token+",\"data\":"+body+"}");}
     else if(kind=="historyList"){var items=await Task.Run(()=>SessionArchive.List(dir));var j=new JavaScriptSerializer();j.MaxJsonLength=8000000;if(view!=null&&!view.IsDisposed)view.CoreWebView2.PostWebMessageAsJson(j.Serialize(new {type="historyList",items=items}));} else if(kind=="historyGet"){string id=cmd["id"] as string;int token=Convert.ToInt32(cmd["token"]);var archive=await Task.Run(()=>SessionArchive.Load(dir,id));var j=new JavaScriptSerializer();j.MaxJsonLength=8000000;if(view!=null&&!view.IsDisposed)view.CoreWebView2.PostWebMessageAsJson(j.Serialize(new {type="historyGet",token=token,archive=archive}));} else if(kind=="historyCompare"){string aid=cmd["a"] as string,bid=cmd["b"] as string;int token=Convert.ToInt32(cmd["token"]);var pair=await Task.Run(()=>{var a=SessionArchive.Load(dir,aid);var b=SessionArchive.Load(dir,bid);a.graph=null;b.graph=null;return new[]{a,b};});var j=new JavaScriptSerializer();j.MaxJsonLength=8000000;if(view!=null&&!view.IsDisposed)view.CoreWebView2.PostWebMessageAsJson(j.Serialize(new {type="historyCompare",token=token,pair=pair}));} else if(kind=="fast"){int token=Convert.ToInt32(cmd["token"]);if(view!=null&&!view.IsDisposed)view.CoreWebView2.PostWebMessageAsJson("{\"type\":\"fast\",\"token\":"+token+",\"data\":"+fast.Snapshot()+"}");}
     else if(kind=="session"){object value;cmd.TryGetValue("target",out value);fast.Toggle(value as string);}
-    else if(kind=="mark"){fast.Mark();} else if(kind=="trace"){fast.RepeatRoute();} else if(kind=="telemetryFile"){using(var dlg=new OpenFileDialog{Filter="CSV (*.csv)|*.csv",Title="Выбери файл игровой телеметрии (формат LIBE NOC)",CheckFileExists=true,Multiselect=false}){if(dlg.ShowDialog(owner)==DialogResult.OK)fast.SetTelemetryFile(dlg.FileName);}} else if(kind=="telemetryUnlink"){fast.SetTelemetryFile("");}
+    else if(kind=="mark"){fast.Mark();} else if(kind=="trace"){fast.RepeatRoute();} else if(kind=="telemetryFile"){using(var dlg=new OpenFileDialog{Filter="CSV (*.csv)|*.csv",Title=UiPreferences.Tr("Выбери файл игровой телеметрии (формат LIBE NOC)","Select a game telemetry file (LIBE NOC format)"),CheckFileExists=true,Multiselect=false}){if(dlg.ShowDialog(owner)==DialogResult.OK)fast.SetTelemetryFile(dlg.FileName);}} else if(kind=="telemetryUnlink"){fast.SetTelemetryFile("");}
     else if(kind=="settings"){preferences();}
     else if(kind=="minimize"){minimize();}
     else if(kind=="test"){test();}

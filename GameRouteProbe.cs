@@ -23,7 +23,18 @@ internal sealed class GameRouteProbe:IDisposable {
       foreach(var n in NetworkInterface.GetAllNetworkInterfaces())try{var p=n.GetIPProperties();int? i=ip.AddressFamily==AddressFamily.InterNetwork?(int?)p.GetIPv4Properties().Index:p.GetIPv6Properties().Index;if(i==idx)return n;}catch{}
     }catch{}return null;
   }
-  static bool Public(IPAddress ip){var b=ip.GetAddressBytes();if(IPAddress.IsLoopback(ip)||ip.IsIPv6LinkLocal||ip.IsIPv6SiteLocal)return false;if(b.Length!=4)return (b[0]&0xfe)!=0xfc;return b[0]!=10&&b[0]!=127&&b[0]!=169&&!(b[0]==192&&b[1]==168)&&!(b[0]==172&&b[1]>=16&&b[1]<=31)&&!(b[0]==100&&b[1]>=64&&b[1]<=127);}
+  // Apply the same TTL=1 heuristic to native and IPv4-mapped addresses.
+  static bool Public(IPAddress ip){
+    if(ip.IsIPv4MappedToIPv6)ip=ip.MapToIPv4();
+    if(IPAddress.IsLoopback(ip))return false;
+    var b=ip.GetAddressBytes();
+    if(ip.AddressFamily==AddressFamily.InterNetworkV6)
+      return !ip.Equals(IPAddress.IPv6Any) && !ip.IsIPv6Multicast &&
+        !ip.IsIPv6LinkLocal && !ip.IsIPv6SiteLocal && (b[0]&0xfe)!=0xfc;
+    return b[0]>0 && b[0]<224 && b[0]!=10 &&
+      !(b[0]==169 && b[1]==254) && !(b[0]==192 && b[1]==168) &&
+      !(b[0]==172 && b[1]>=16 && b[1]<=31) && !(b[0]==100 && b[1]>=64 && b[1]<=127);
+  }
   public Result Snapshot(){lock(gate){var s=result;return new Result{address=s.address,adapter=s.adapter,adapterType=s.adapterType,state=s.state,warning=s.warning,busy=s.busy,completed=s.completed,suspicious=s.suspicious,at=s.at,hops=s.hops.ToArray()};}}
   public void Start(string target,bool force){IPAddress ip;if(!IPAddress.TryParse(target,out ip)||IPAddress.IsLoopback(ip))return;
     Result current;CancellationTokenSource local;lock(gate){if(disposed)return;if(!force&&result.address==target&&Now()-result.at<90000)return;if(result.busy&&result.address==target)return;if(!force&&Now()-lastStart<15000)return;if(cancel!=null)cancel.Cancel();
@@ -51,5 +62,14 @@ internal sealed class GameRouteProbe:IDisposable {
   public void Stop(){lock(gate){if(cancel!=null)cancel.Cancel();}}
   public void Reset(){lock(gate){if(cancel!=null)cancel.Cancel();result=new Result();lastStart=0;}}
   public void Dispose(){lock(gate){disposed=true;if(cancel!=null)cancel.Cancel();}}
-  public static void SelfTest(){if(Public(IPAddress.Parse("192.168.1.1"))||!Public(IPAddress.Parse("1.1.1.1")))throw new Exception("Route address test failed");var n=BestAdapter(IPAddress.Parse("1.1.1.1"));Console.WriteLine("Route metadata PASS, Windows adapter: "+(n==null?"unavailable":n.Name));}
+  public static void SelfTest(){
+    foreach(var address in new[]{"169.253.255.255","169.255.0.0","1.1.1.1","::ffff:1.1.1.1","2606:4700:4700::1111"})
+      if(!Public(IPAddress.Parse(address)))throw new Exception("Missing TTL=1 warning for "+address);
+    foreach(var address in new[]{
+      "169.254.0.0","169.254.255.255","192.168.1.1","::ffff:192.168.1.1","::ffff:169.254.1.1",
+      "100.64.0.1","0.0.0.0","224.0.0.1","255.255.255.255","::","ff02::1","fe80::1","fd00::1"})
+      if(Public(IPAddress.Parse(address)))throw new Exception("Unexpected TTL=1 warning for "+address);
+    var n=BestAdapter(IPAddress.Parse("1.1.1.1"));
+    Console.WriteLine("Route metadata PASS, Windows adapter: "+(n==null?"unavailable":n.Name));
+  }
 }
