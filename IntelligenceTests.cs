@@ -18,6 +18,15 @@ internal static class IntelligenceTests {
    Check(result.Contains("AS13335")&&result.Contains("1.1.1.0/24"),"BGP origin");Console.WriteLine(result);
   }
   using(var trace=new GameRouteProbe()){
+   foreach(string target in new[]{"169.253.255.255","169.254.0.1","::ffff:192.168.1.1"}){
+    trace.TestReply=i=>new GameRouteProbe.Hop{ttl=i,address=target,status="Достигнут"};
+    trace.Start(target,true);
+    Check(System.Threading.SpinWait.SpinUntil(()=>!trace.Snapshot().busy,3000),"TTL=1 timeout");
+    var result=trace.Snapshot();
+    bool expected=target=="169.253.255.255";
+    Check(result.completed && result.suspicious==expected && (!String.IsNullOrEmpty(result.warning))==expected,
+      "TTL=1 warning for "+target);
+   }
    trace.TestReply=i=>new GameRouteProbe.Hop{ttl=i,address=i<=6?"*":"2001:db8::1",status=i<=6?"Нет ответа":"Достигнут"};
    trace.Start("2001:db8::1",true);
    Check(System.Threading.SpinWait.SpinUntil(()=>!trace.Snapshot().busy,8000)&&trace.Snapshot().completed&&trace.Snapshot().hops.Length==14,"Silent hops");
