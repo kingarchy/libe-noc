@@ -5,6 +5,7 @@
 
 <p align="center">
   <a href="../README.md">Русский</a> · <strong>English</strong> &nbsp; | &nbsp;
+  <strong><a href="https://kingarchy.github.io/libe-noc/">LIBE NOC website</a></strong> ·
   <strong><a href="https://github.com/kingarchy/libe-noc/releases/latest">Download for Windows x64</a></strong> ·
   <a href="architecture.md">Architecture</a>
 </p>
