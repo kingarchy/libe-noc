@@ -1,72 +1,91 @@
-# LIBE NOC
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner.svg">
+  <img src="docs/banner-light.svg" alt="LIBE NOC — диагностика сети для игр на Windows" width="100%">
+</picture>
 
-**Windows network observatory for gaming · v0.9.0 · early development**
+<p align="center">
+  <strong>Русский</strong> · <a href="docs/README.en.md">English</a> &nbsp; | &nbsp;
+  <strong><a href="https://github.com/kingarchy/libe-noc/releases/latest">Скачать для Windows x64</a></strong> ·
+  <a href="docs/architecture.md">Архитектура</a>
+</p>
 
-LIBE NOC is a local Windows tool for tracking connection problems while playing online games. It distinguishes what can be measured by the operating system from statistics provided by the game itself. It is not a game client, VPN or anti-cheat component.
+**LIBE NOC** помогает разобраться, почему игра тормозит. Отметьте момент лага во время матча, а после игры проверьте, что происходило в эти секунды с задержкой до шлюза, входящим трафиком и маршрутом до игрового узла.
 
-> **ВАЖНО: запускайте LIBE-NOC.exe от имени администратора.**
-> Это необходимо для автоматического обнаружения игровых UDP-потоков через Windows ETW. Без повышенных прав доступны общие сетевые измерения, но автоопределение игрового узла не работает.
->
-> **Run LIBE-NOC.exe as administrator** to enable automatic game UDP endpoint detection through Windows ETW. Basic probes can run without elevation.
+![Демо на тестовых данных. Карта маршрутов, сведения об узле, предупреждения и журнал событий](docs/demo.gif)
 
-## Network Intelligence · Windows x64
+<p align="center">
+  <em>Демо на тестовых данных</em> &nbsp; · &nbsp;
+  <a href="docs/explorer.png">Карта</a> ·
+  <a href="docs/node.png">Узел</a> ·
+  <a href="docs/filtered.png">Фильтр</a> ·
+  <a href="docs/detective.png">События</a> ·
+  <a href="docs/blackbox.png">Журнал</a>
+</p>
 
-![LIBE NOC demo with synthetic test data](docs/demo.gif)
+## Первый запуск
 
-[Explorer](docs/explorer.png) · [Node details](docs/node.png) · [Route filter](docs/filtered.png) · [Detective](docs/detective.png) · [Blackbox](docs/blackbox.png)
+1. Скачайте ZIP со [страницы релизов](https://github.com/kingarchy/libe-noc/releases/latest). Для Windows 10 или 11 x64 нужны .NET Framework 4.8 и Microsoft Edge WebView2 Runtime.
+2. Распакуйте все файлы в одну папку с правом записи. При обновлении сохраните `data/` и `settings.ini`. Экспериментальная версия 0.9.0 распространяется без цифровой подписи.
+3. Выберите способ запуска `LIBE-NOC.exe` в зависимости от задачи.
 
-The demo uses test data only. Production builds contain no demo feed. Run a game session or enter a single authorized IP or domain under Network Explorer. Drag to pan, scroll to zoom, click a node for history. Settings controls TTL, samples per hop and Blackbox retention. The native network settings button still selects adapters and probe targets.
+| Задача | Как запустить |
+| --- | --- |
+| Проверить маршрут вручную | Откройте программу с обычными правами. В **Network Explorer** укажите IP или домен, который вам разрешено проверять, и нажмите **Исследовать**. |
+| Найти игровой узел автоматически | Запустите программу **от имени администратора**. В **Live Monitor** нажмите **Начать сеанс**, переключитесь в игру и войдите в матч. |
 
-Optional offline ownership labels use data/asn.tsv with three tab-separated fields per line (exact IP, ASN, operator). Settings can enable automatic RIPEstat queries for public route IPs. This is off by default. Local labels override cached results. ARP and NDP filters include stale and unreachable entries. The overview shows reachable neighbors. See [architecture and limitations](docs/architecture.md).
+Для автоматического поиска через Windows ETW нужен устойчивый двусторонний UDP-трафик активного приложения. В игровом меню трафика может не хватить. Иногда найденный адрес принадлежит ретранслятору.
 
-## Возможности / Features
+## Как разобрать лаг
 
-- Автоматический поиск активного двустороннего UDP-потока по процессу и показ IP:порт (узел может быть ретранслятором, не конечным сервером).
-- RX/TX, PPS, интервалы пакетов, задержка и неудачные сетевые пробы, P95/P99.
-- Динамическое обнаружение VPN/TUN, выбранного Windows интерфейса и смены маршрута; отдельные серии измерений при переключении.
-- Ограниченная ICMP-трассировка обнаруженного узла с предупреждением о подозрительном синтетическом ответе.
-- Графики текущего сеанса и архив: автоматический отчёт, отметки лагов, сравнение двух записей, просмотр сохранённых графиков.
-- Опциональный импорт настоящей игровой телеметрии из совместимого CSV; без источника значения не подменяются ICMP.
-- Нативное окно Windows с встроенным WebView2, без HTTP-сервера; локальные CSV и журнал событий.
+1. Во время сбоя в **Live Monitor** нажмите **Отметить лаг**. После матча нажмите **Остановить сеанс**.
+2. В **Sessions** выберите запись и нажмите **Открыть сеанс**. В пределах трёх секунд до и после отметки сравните максимальную задержку до шлюза и контрольного узла с самыми длинными паузами в приёме и передаче UDP. Посмотрите графики и значения P95 и P99 за весь сеанс. При сравнении двух сеансов учитывайте смену сервера и нагрузки.
+3. В **Network Detective** проверьте предупреждения о скачках задержки, падении скорости и смене сети. В **Blackbox** сопоставьте их по времени со своими заметками.
+4. В **Network Explorer** выберите цель и нажмите на узел, чтобы увидеть историю ответов. Перетаскивайте карту мышью, меняйте масштаб колесом. Пунктир может обозначать пропущенный ответ между узлами.
 
-## Запуск / Quick start
+**Пример.** Если в момент лага выросла задержка и до домашнего роутера, и до контрольного узла, начните с проверки домашней сети. Если задержка до роутера осталась обычной, сравните внешние пробы и историю маршрута. Совпадение по времени само по себе не доказывает причину.
 
-1. Use the LIBE-NOC-0.9.0-win-x64.zip or a published version from [Releases](https://github.com/kingarchy/libe-noc/releases). Extract all files into one folder. Alternatively, build from source below.
-2. Install Microsoft Edge WebView2 Runtime if it is missing.
-3. Right-click LIBE-NOC.exe → **Run as administrator / Запуск от имени администратора**.
-4. Start a game session in LIBE NOC and switch to the game. Endpoint detection requires sustained bidirectional UDP activity from the focused process.
-5. Mark a lag when it occurs, stop the session when finished, then inspect the report or compare archived records.
+### Что означают измерения
 
-## Build from source
+- RTT, джиттер и доля неудачных проб относятся к проверкам ICMP и TCP. По ним нельзя вычислить потери игровых UDP-пакетов. Windows видит интервалы между пакетами только со своей стороны.
+- Маршрутизатор может пропускать трафик и при этом не отвечать на ICMP. Трассировка продолжается после таких пропусков. Ответ публичного адреса при `TTL=1` может означать, что на пробу ответил локальный туннель.
+- Карта объединяет наблюдения разных моментов времени. Линии показывают предполагаемые связи. Обнаружение VPN зависит от маршрутов Windows и видимых туннельных адаптеров. Некоторые прокси остаются незаметными.
 
-Requirements: Windows 10/11 x64, .NET Framework 4.8 Developer Pack, Visual Studio 2022 or a compatible .NET SDK/MSBuild with Windows desktop workload, Microsoft Edge WebView2 Runtime.
+В **Settings** можно изменить максимальный TTL, число проб на каждом шаге и срок хранения журнала. Кнопка **Сеть** открывает выбор адаптера и целей для проверок. Подробнее об [устройстве и ограничениях измерений](docs/architecture.md) на английском.
+
+## Данные и конфиденциальность
+
+История хранится на компьютере в `data/`. Учётная запись не нужна. Во время сеанса ETW передаёт программе метаданные сетевых соединений. LIBE NOC не читает содержимое пакетов, память игры или экран. Перед публикацией отчётов проверьте, нет ли в них личных данных.
+
+**Запросы к RIPEstat по умолчанию выключены.** Если включить их в настройках, программа отправит подходящие публичные IP-адреса маршрута в RIPEstat по HTTPS для определения префикса и автономной системы. Для локальных подписей укажите в `data/asn.tsv` по одному адресу на строку. Разделите точный IP, ASN и название оператора табуляцией. Локальные подписи имеют приоритет.
+
+<details>
+<summary><strong>Как подключить игровую телеметрию из CSV</strong></summary>
+
+В **Live Monitor** нажмите **Выбрать CSV** и укажите файл, который обновляет совместимый внешний источник. Экспортёр в поставку не входит. Программа пропускает записи старше минуты. Без источника поля игровой телеметрии остаются пустыми.
+
+```csv
+unix_ms,game,endpoint,rtt_ms,rx_jitter_ms,tx_jitter_ms,rx_loss_pct,tx_loss_pct,rx_missed_pct,tx_missed_pct
+```
+
+</details>
+
+<details>
+<summary><strong>Сборка из исходников и локальные тесты</strong></summary>
+
+Для сборки нужны .NET Framework 4.8 Developer Pack и Visual Studio 2022 либо совместимый .NET SDK с инструментами сборки настольных приложений Windows. Выполните в PowerShell из корня репозитория.
 
 ```powershell
 dotnet restore
-dotnet build -c Release
+dotnet build LibeNoc.csproj -c Release
+& .\bin\Release\net48\LIBE-NOC.exe --test --offline | Out-Host
 ```
 
-Launch `bin/Release/net48/LIBE-NOC.exe` (with the required WebView2 files from its build output) **as administrator**. For a ready-to-run ZIP, see [Releases](https://github.com/kingarchy/libe-noc/releases). The .NET SDK and Developer Pack are needed only for building from source.
+Оставьте файлы WebView2 рядом с исполняемым файлом. При запуске тестов без `--offline` программа обращается к внешним узлам.
 
-## What the measurements mean
+[Сценарий GitHub Actions](.github/workflows/release.yml) собирает ZIP и контрольную сумму SHA-256. Ручной запуск сохраняет артефакты. Отправка тега вида `v0.9.0`, совпадающего с версией проекта, также публикует релиз.
 
-- **Probe RTT / jitter / failures** measure ICMP/TCP diagnostic probes; they are not the game's UDP RTT, network jitter or packet loss. ICMP may be blocked or intercepted. A public address answering TTL=1 is suspicious.
-- **UDP PPS and intervals** are observed at the local Windows network layer. A gap does not prove that packets were lost, nor does the outbound interval show how packets arrive at a remote server.
-- **Game telemetry** is shown only when a compatible source exports it. Current CSV format:
-  `unix_ms,game,endpoint,rtt_ms,rx_jitter_ms,tx_jitter_ms,rx_loss_pct,tx_loss_pct,rx_missed_pct,tx_missed_pct`
-  No game-specific live exporter is bundled, and the application never reads the HUD, screen, game memory or packet contents.
-- VPN/TUN detection is based on Windows routes and identifiable tunnel adapters. A proxy without a visible TUN adapter may not be detected.
-- Reports identify observed anomalies and correlations, not definitive root causes. Comparing sessions with different game endpoints or load is not a controlled experiment.
+</details>
 
-## Privacy and storage
+---
 
-Recorded diagnostics stay on the PC in the local `data/` folder. Settings, logs and CSVs, build artifacts and local test captures are ignored by Git. No account or cloud service is required. Optional RIPEstat lookups transmit eligible IP addresses over HTTPS. ETW uses socket metadata to identify network flows of the foreground application during a user-started session.
-
-## Project status
-
-Experimental, under active development. Feedback on different games, routes and VPN setups is welcome. The portable Windows x64 ZIP is distributed under Releases. No SDK is required for the ZIP; .NET Framework 4.8 Runtime and WebView2 Runtime must be installed.
-## Verification and release
-
-Run `bin/Release/net48/LIBE-NOC.exe --test --offline` for local checks or omit `--offline` to include live probes. GitHub Actions builds a portable ZIP and SHA-256 file on manual dispatch or a matching v-prefixed version tag. Download the artifact from Actions. Matching version tags publish the tested package. Manual builds only produce artifacts.
-
-[MIT](LICENSE) applies to project code. Microsoft WebView2 components retain their own license and notices.
+[История изменений](CHANGELOG.md) · [Лицензия MIT](LICENSE) · Для компонентов Microsoft WebView2 действуют собственные условия лицензии.
