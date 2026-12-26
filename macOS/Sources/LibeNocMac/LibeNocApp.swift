@@ -41,8 +41,8 @@ struct LibeNocApp: App {
     }
 
     private func choose(_ name: String) {
-        guard name != session.name else { return }
         adapter = name
+        guard name != session.name else { return }
         session.select(name)
         tick()
     }
@@ -67,6 +67,7 @@ struct LibeNocApp: App {
 
 struct TrafficSession {
     private var meter = TrafficMeter()
+    private var interfaceIndex: UInt32?
     private(set) var samples: [TrafficSample] = []
     private(set) var names: [String] = []
     private(set) var name = ""
@@ -76,6 +77,7 @@ struct TrafficSession {
 
     mutating func select(_ value: String) {
         name = value
+        interfaceIndex = nil
         samples.removeAll(keepingCapacity: true)
         meter.reset()
     }
@@ -98,6 +100,14 @@ struct TrafficSession {
         let current = totals?.first { $0.name == name }
         unavailable = current == nil
         guard !name.isEmpty else { return }
+        // A reconnected tunnel can reuse the same name with a new interface index.
+        if let current {
+            if let interfaceIndex, current.index != interfaceIndex {
+                samples.removeAll(keepingCapacity: true)
+                meter.reset()
+            }
+            interfaceIndex = current.index
+        }
         // systemUptime may exclude sleep. Never charge the whole gap to a short interval.
         if let last = samples.last {
             let elapsed = now.timeIntervalSince(last.timestamp)
