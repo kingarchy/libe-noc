@@ -3,6 +3,14 @@ import XCTest
 @testable import LibeNocMac
 
 final class ProbeTests: XCTestCase {
+    @MainActor
+    func testMappedFirstHopDoesNotExpandSharingPermissions() async {
+        let address = "::ffff:1.1.1.1"
+        XCTAssertTrue(Monitor.suspicious([["ttl": 1, "address": address, "status": "Достигнут"]]))
+        XCTAssertFalse(Monitor.isPublic("::ffff:192.168.1.1"))
+        XCTAssertFalse(Owners.eligible(address))
+    }
+
     // All fixtures are local text. None of the live probe methods run in these tests.
     func testSingleTargetValidation() {
         for target in ["192.0.2.1", "2001:db8::1", "fe80::1%en0", "client-2.example", "localhost"] {

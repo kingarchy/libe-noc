@@ -33,12 +33,38 @@ struct Watch {
     }
 }
 
+private struct TrafficWatch {
+    private var values: [Double] = []
+    private var previous: Int64?
+    private var lastAlert: Int64?
+
+    mutating func update(_ rate: Double?, now: Int64) -> String? {
+        guard let rate, rate.isFinite, rate >= 0 else {
+            self = TrafficWatch()
+            return nil
+        }
+        if let previous, now <= previous || now - previous > 5_000 { self = TrafficWatch() }
+        previous = now
+        defer {
+            values.append(rate)
+            if values.count > 30 { values.removeFirst() }
+        }
+        guard values.count >= 8 else { return nil }
+        let median = values.sorted()[values.count / 2]
+        guard median > 2, rate < median * 0.1 else { return nil }
+        if let lastAlert, now - lastAlert < 30_000 { return nil }
+        lastAlert = now
+        return String(format: "%.1f → %.1f", locale: Locale(identifier: "en_US_POSIX"), median, rate)
+    }
+}
+
 final class Observations {
     let directory: URL
     private var file: URL { directory.appendingPathComponent("monitor.json") }
     private(set) var paths: [Fields] = [], events: [Fields] = []
     private(set) var rows: [[Any]] = []
     private var watches = [String: Watch]()
+    private var traffic = [String: TrafficWatch]()
     private var context = ""
     var error = ""
     var days = 7
@@ -92,16 +118,30 @@ final class Observations {
         dirty = true
     }
 
-    func reset() { watches.removeAll() }
+    func reset() {
+        watches.removeAll()
+        traffic.removeAll()
+    }
+
+    func rates(rx: Double?, tx: Double?, now: Int64) {
+        for (key, rate) in [("RX Mbps", rx), ("TX Mbps", tx)] {
+            guard let evidence = traffic[key, default: TrafficWatch()].update(rate, now: now) else { continue }
+            note("Detective", "Спад трафика / \(key) · медиана \(evidence)", details: [
+                "scope": "Компьютер / адаптер", "cause": "Снижение активности",
+                "alternative": "Изменение нагрузки, VPN или асимметрия",
+                "action": "Сравнить с LAN и отметками сеанса", "confidence": "низкая"
+            ])
+        }
+    }
 
     func sample(_ row: [Any]) {
         guard row.count == 11 else { return }
         rows.append(row)
         dirty = true
-        for (index, key) in ["Gateway", "Upstream", "Cloudflare", "Google", "Yandex"].enumerated() {
-            if index == 0 && row[10] as? Bool != true { continue }
-            if index == 1 && row[9] as? Bool != true { continue }
-            check(key, row[index + 1] as? Double, local: index < 2)
+        // The gateway is checked by the one-second sampler, even in a session without TLS.
+        if row[9] as? Bool == true { check("Upstream", row[2] as? Double, local: true) }
+        for (index, key) in ["Cloudflare", "Google", "Yandex"].enumerated() {
+            check(key, row[index + 3] as? Double)
         }
     }
 
@@ -176,12 +216,74 @@ final class Observations {
         dirty = true
     }
 
-    func snapshot() -> Fields {
-        var links = [String: Fields](), seen = Set<String>()
+    // Scores describe the quality of the observation, not delivery probabilities.
+    // Repeated traces cannot confirm a physical link or a two-way UDP exchange.
+    private struct Link {
+        let source: String
+        let from: String
+        let to: String
+        var current = false
+        var count = 0
+        var history: [Int64] = []
+        var score = 0
+        var reason = ""
+        var state = ""
+
+        mutating func observe(time: Int64, recent: Bool, status: String, gap: Bool, ambiguous: Bool) {
+            count += 1
+            if history.count < 32 { history.append(time) }
+            // Paths arrive newest first. An older sample may add evidence, but must
+            // not replace the status of the most recent active path using this edge.
+            guard count == 1 || (recent && !current) else { return }
+            current = recent
+            state = "Предполагаемая"
+            switch source {
+            case "ARP", "NDP":
+                reason = status
+                if status.hasPrefix("Reachable") { score = 95; state = "Подтверждённая" }
+                else if status.hasPrefix("Permanent") { score = 70 }
+                else if status.hasPrefix("Stale") { score = 40 }
+                else { score = 15; state = "Неизвестная" }
+            case "Gateway":
+                score = 60
+                reason = "Настроенный шлюз"
+            case "UDP":
+                score = 35
+                reason = "UDP"
+            default:
+                if gap {
+                    score = 10
+                    reason = "Пропуск TTL"
+                    state = "Неизвестная"
+                } else {
+                    score = ambiguous ? 35 : 55
+                    reason = ambiguous ? "ECMP / несколько ответов" : "Смежные TTL"
+                }
+            }
+        }
+
+        var fields: Fields {
+            let bonus = source == "ICMP" && score >= 35 ? min(10, 2 * (count - 1)) : 0
+            return ["source": source, "from": from, "to": to, "count": count, "history": history,
+                    "current": current, "score": current ? score + bonus : min(25, score),
+                    "state": current ? state : "Историческая", "reason": reason]
+        }
+    }
+
+    func snapshot(now: Int64 = milliseconds()) -> Fields {
+        var links = [String: Link](), seen = Set<String>()
+        var visible: [Fields] = []
         for path in paths {
             guard let source = path["source"] as? String, let dest = path["text"] as? String,
                   let hops = path["hops"] as? [Fields] else { continue }
-            let current = seen.insert(source + "/" + dest).inserted
+            let neighbor = source == "ARP" || source == "NDP"
+            let latest = seen.insert(source + "/" + dest).inserted
+            let stamp = time(path["time"])
+            let lifetime: Int64 = neighbor ? 150_000 : 600_000
+            let current = latest && stamp >= now - lifetime && stamp <= now
+            // Never expose an older "Reachable" row after a peer has become stale.
+            if !neighbor || latest { visible.append(path) }
+            let status = hops.first?["status"] as? String ?? ""
             let groups = Self.signature(hops)
             var previous: Set<String> = ["LOCAL"], last = 0
             for ttl in groups.keys.sorted() {
@@ -189,19 +291,9 @@ final class Observations {
                 for a in previous {
                     for b in addresses where a != b {
                         let key = source + "|" + a + ">" + b
-                        var item: Fields = links[key] ?? ["source": source, "from": a, "to": b]
-                        var history = item["history"] as? [Int64] ?? []
-                        history.append(time(path["time"]))
-                        item["history"] = history
-                        item["count"] = history.count
-                        item["current"] = current || (item["current"] as? Bool == true)
-                        let gap = ttl > last + 1
-                        let ambiguous = previous.count > 1 || addresses.count > 1
-                        let score = gap ? 20 : ambiguous ? 35 : min(90, 50 + 10 * history.count)
-                        item["score"] = score
-                        item["reason"] = gap ? "TTL gap" : ambiguous ? "ECMP" : source
-                        item["state"] = score >= 80 ? "Подтверждённая" : "Предполагаемая"
-                        links[key] = item
+                        links[key, default: Link(source: source, from: a, to: b)].observe(
+                            time: stamp, recent: current, status: status, gap: ttl > last + 1,
+                            ambiguous: previous.count > 1 || addresses.count > 1)
                     }
                 }
                 last = ttl
@@ -209,7 +301,7 @@ final class Observations {
             }
         }
         let alerts = events.filter { $0["kind"] as? String == "Detective" }
-        return ["type": "intel", "paths": paths, "links": Array(links.values),
+        return ["type": "intel", "paths": visible, "links": links.values.map(\.fields),
                 "days": days, "error": error, "events": Array(events.prefix(200)),
                 "alerts": Array(alerts.prefix(100))]
     }

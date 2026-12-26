@@ -23,7 +23,7 @@
 | --- | --- |
 | Включить **Фоновые пробы** | Проверки ICMP до шлюза и, если указан, вышестоящего шлюза. Раз в 10 секунд приложение проверяет TLS на `1.1.1.1`, `8.8.8.8` и `ya.ru` через порт 443. |
 | **Карта сети → Исследовать** | Укажите один разрешённый IP или домен. Приложение выполнит трассировку ICMP. Пропущенный ответ промежуточного узла сам по себе не доказывает потерю трафика. |
-| **Мониторинг → Начать сеанс** | Приложение проверяет шлюз по ICMP и `1.1.1.1:443` по TCP. Для указанного вручную IPv4 или обнаруженного игрового узла запускаются ICMP и трассировка. Для автоматического поиска переключитесь в игру. |
+| **Мониторинг → Начать сеанс** | Приложение проверяет шлюз по ICMP и `1.1.1.1:443` по TCP. Для указанного вручную IPv4 или обнаруженного игрового узла запускаются ICMP и трассировка. Для автоматического поиска переключитесь в игру. Пока сеанс активен, трассировка повторяется через 90 секунд после завершения предыдущей. |
 
 При задержке нажмите **Отметить лаг**, после матча — **Остановить сеанс**. В разделе **Сеансы** сравните задержку до шлюза и время TCP-подключения за три секунды до и после отметки. Чтобы закончить все проверки, отдельно остановите сеанс, ручную трассировку и фоновые пробы.
 
@@ -66,7 +66,7 @@ In the full WKWebView dashboard, three controls independently start network chec
 | --- | --- |
 | Enable **Background probes** | ICMP checks to the gateway and optional upstream gateway. Every 10 seconds, the app checks TLS on port 443 at `1.1.1.1`, `8.8.8.8` and `ya.ru`. |
 | **Network Explorer → Explore** | Enter one IP or domain you have permission to test. The app runs an ICMP traceroute. An intermediate hop skipping a reply does not establish traffic loss. |
-| **Live Monitor → Start session** | The app checks the gateway over ICMP and `1.1.1.1:443` over TCP. It pings and traces the manually entered IPv4 address or detected game host. Switch to your game for automatic detection. |
+| **Live Monitor → Start session** | The app checks the gateway over ICMP and `1.1.1.1:443` over TCP. It pings and traces the manually entered IPv4 address or detected game host. Switch to your game for automatic detection. While a session is active, tracing repeats 90 seconds after each trace finishes. |
 
 Click **Mark lag** during a slowdown, then **Stop session** after playing. In **Sessions**, compare gateway latency and TCP connection time within three seconds either side of the marker. To end all checks, stop the session, manual trace and background probes separately.
 

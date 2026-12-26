@@ -130,6 +130,27 @@ async function test(){
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow '+width);
       }
     }
+    // macOS may not have a usable gateway on a tunnel. Unattempted probes
+    // and unavailable socket counters must never be shown as loss or zero.
+    await language('en');
+    const mac=await page.evaluate(()=>{
+      const noGateway=[Date.now(),null,null,20,19,21,5,1,true,false,false];
+      state={...state, monitoring:false, rows:[noGateway], config:{adapter:'utun0'}};
+      render();
+      const off=$('statusText').textContent;
+      state.monitoring=true;
+      render();
+      fastState.flow={found:true,process:'Example',endpoint:'192.0.2.1:1234',rxPps:null,txPps:23.53};
+      renderFast();
+      return {off, status:$('count').textContent, successes:calc([noGateway],0).n,
+        loss:calcLoss([noGateway])[0][1],rx:$('flowRx').textContent,tx:$('flowTx').textContent};
+    });
+    assert.equal(mac.off,'Background probes are off');
+    assert.equal(mac.status,'3/3');
+    assert.equal(mac.successes,0);
+    assert.equal(mac.loss,null);
+    assert.match(mac.rx,/^RX —/);
+    assert.match(mac.tx,/^TX 23\.5/);
     assert.deepEqual(errors,[]);
     console.log('Dashboard RU/EN, dark/light, navigation and state PASS');
   } finally {await browser.close();}

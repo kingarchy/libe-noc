@@ -153,7 +153,89 @@ final class MonitorTests: XCTestCase {
         let current = try XCTUnwrap(links.first {
             $0["to"] as? String == end && $0["current"] as? Bool == true
         })
-        XCTAssertEqual(current["reason"] as? String, "TTL gap")
+        XCTAssertEqual(current["reason"] as? String, "Пропуск TTL")
+        XCTAssertEqual(current["state"] as? String, "Неизвестная")
+        XCTAssertEqual(current["score"] as? Int, 10)
+        XCTAssertEqual(old["state"] as? String, "Историческая")
+        let ecmp = try XCTUnwrap(links.first { $0["from"] as? String == "LOCAL" })
+        XCTAssertEqual(ecmp["reason"] as? String, "ECMP / несколько ответов")
+        XCTAssertEqual(ecmp["score"] as? Int, 39)
+    }
+
+    func testFreshestNeighborWinsAndExpiresEarlierThanTraces() throws {
+        let log = try temporaryLog()
+        let ip = "192.0.2.1"
+        log.record("NDP", ip, [hop(1, ip, "Reachable")])
+        log.record("NDP", ip, [hop(1, ip, "Stale")])
+        log.record("ARP", ip, [hop(1, ip, "Permanent")])
+        log.record("ARP", ip, [hop(1, ip, "Incomplete")])
+        for source in ["ICMP", "UDP", "Gateway"] {
+            for _ in 0..<35 { log.record(source, ip, [hop(1, ip)]) }
+        }
+        let current = log.snapshot()
+        let visible = try XCTUnwrap(current["paths"] as? [Fields])
+        XCTAssertEqual(visible.filter { $0["source"] as? String == "NDP" }.count, 1)
+        let links = try XCTUnwrap(current["links"] as? [Fields])
+        let stale = try XCTUnwrap(links.first { $0["source"] as? String == "NDP" })
+        XCTAssertEqual(stale["reason"] as? String, "Stale")
+        XCTAssertEqual(stale["score"] as? Int, 40)
+        XCTAssertEqual(stale["count"] as? Int, 2)
+        for (source, score) in [("ARP", 15), ("ICMP", 65), ("Gateway", 60), ("UDP", 35)] {
+            let link = try XCTUnwrap(links.first { $0["source"] as? String == source })
+            XCTAssertEqual(link["score"] as? Int, score)
+            XCTAssertNotEqual(link["state"] as? String, "Подтверждённая")
+            XCTAssertLessThanOrEqual(try XCTUnwrap(link["history"] as? [Int64]).count, 32)
+        }
+        log.record("NDP", ip, [hop(1, ip, "Reachable")])
+        let stamp = try XCTUnwrap(log.paths.first?["time"] as? Int64)
+        func link(_ source: String, after elapsed: Int64) throws -> Fields {
+            let all = try XCTUnwrap(log.snapshot(now: stamp + elapsed)["links"] as? [Fields])
+            return try XCTUnwrap(all.first { $0["source"] as? String == source })
+        }
+        XCTAssertEqual(try link("NDP", after: 150_000)["state"] as? String, "Подтверждённая")
+        XCTAssertEqual(try link("NDP", after: 150_001)["state"] as? String, "Историческая")
+        XCTAssertEqual(try link("ICMP", after: 150_001)["current"] as? Bool, true)
+        XCTAssertEqual(try link("ICMP", after: 600_001)["score"] as? Int, 25)
+        XCTAssertEqual(try link("ICMP", after: 600_001)["current"] as? Bool, false)
+    }
+
+    func testRateDropsAreDirectionalAndDebounced() throws {
+        let log = try temporaryLog()
+        for t in 0..<8 { log.rates(rx: 10, tx: 2, now: Int64(t * 1_000)) }
+        log.rates(rx: 1, tx: 0, now: 8_000)
+        XCTAssertTrue(log.events.isEmpty)
+        log.rates(rx: 0.9, tx: 0, now: 9_000)
+        XCTAssertEqual(log.events.first?["text"] as? String, "Спад трафика / RX Mbps · медиана 10.0 → 0.9")
+        for t in 10..<38 { log.rates(rx: 10, tx: 20, now: Int64(t * 1_000)) }
+        log.rates(rx: 0, tx: 0, now: 38_000)
+        XCTAssertEqual(log.events.count, 2)
+        XCTAssertEqual(log.events.first?["text"] as? String, "Спад трафика / TX Mbps · медиана 20.0 → 0.0")
+        log.rates(rx: 0, tx: 0, now: 39_000)
+        XCTAssertEqual((log.snapshot()["alerts"] as? [Fields])?.count, 3)
+    }
+
+    func testMissingRatesAndRouteChangesResetTheBaseline() throws {
+        let log = try temporaryLog()
+        log.setContext("en0")
+        for t in 0..<8 { log.rates(rx: 10, tx: 10, now: Int64(t * 1_000)) }
+        log.rates(rx: nil, tx: nil, now: 8_000)
+        log.rates(rx: 0, tx: 0, now: 9_000)
+        for t in 10..<18 { log.rates(rx: 10, tx: 10, now: Int64(t * 1_000)) }
+        log.rates(rx: 0, tx: 0, now: 25_000)
+        for t in 26..<34 { log.rates(rx: 10, tx: 10, now: Int64(t * 1_000)) }
+        log.setContext("en1")
+        log.rates(rx: 0, tx: 0, now: 34_000)
+        XCTAssertEqual((log.snapshot()["alerts"] as? [Fields])?.count, 0)
+    }
+
+    func testOverviewDoesNotCountGatewayTwice() throws {
+        let log = try temporaryLog()
+        var sample = row(milliseconds())
+        sample[9] = true
+        sample[10] = true
+        for _ in 0..<3 { log.sample(sample) }
+        XCTAssertEqual(log.events.count, 1)
+        XCTAssertEqual(log.events.first?["text"] as? String, "Нет ответа: Upstream")
     }
 
     func testContextChangeClearsMeasurementsWithoutDiscardingJournal() throws {

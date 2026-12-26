@@ -35,6 +35,8 @@ final class Monitor: ObservableObject {
     private var flow: Fields = [:], route: Fields = [:], probe: Fields = [:]
     private var manual = "", target = ""
     private var started: Int64 = 0
+    private var lastGameTrace: Int64 = 0
+    private var lastPeer: Int64 = 0
     private var telemetry: Fields?
     var telemetryFile: URL? { didSet { telemetry = nil } }
     private var traceTask: Task<Void, Never>?, gameTask: Task<Void, Never>?
@@ -89,6 +91,11 @@ final class Monitor: ObservableObject {
             if recording { setTarget(target, force: true) }
         }
         guard monitoring || recording else { return }
+        let rates = ratesAt(now)
+        log.rates(rx: rates?.rxMbps, tx: rates?.txMbps, now: now)
+        if recording && !target.isEmpty && route["busy"] as? Bool != true && now - lastGameTrace >= 90_000 {
+            trace(target, game: true)
+        }
         if pingTask == nil { samplePings(now) }
         if monitoring && tlsTask == nil && (now - lastSlow >= 10_000 || now < lastSlow) {
             lastSlow = now
@@ -118,7 +125,7 @@ final class Monitor: ObservableObject {
                 lastNeighbors = now
                 let neighbors = await Probes.neighbors()
                 guard !Task.isCancelled else { return }
-                for entry in neighbors.prefix(32) {
+                for entry in neighbors {
                     if let ip = entry["address"], let source = entry["source"] {
                         log.record(source, ip, [hop(ip, state: entry["state"] ?? source)])
                     }
@@ -139,10 +146,14 @@ final class Monitor: ObservableObject {
             if !manual.isEmpty, let found = result["address"] as? String, found != manual {
                 result = ["found": false, "state": tr("Ручная цель · совпадений UDP нет", "Manual target · no matching UDP peer")]
             }
+            let priorPeer = flow["endpoint"] as? String
             flow = result
             let ip = result["address"] as? String ?? ""
             let endpoint = result["endpoint"] as? String ?? ""
-            if !ip.isEmpty && ip != target { log.record("UDP", ip, [hop(ip, state: endpoint)]) }
+            if !ip.isEmpty && (priorPeer != endpoint || milliseconds() - lastPeer >= 60_000) {
+                lastPeer = milliseconds()
+                log.record("UDP", ip, [hop(ip, state: endpoint)])
+            }
             if manual.isEmpty && ip != target { setTarget(ip) }
             if let file = telemetryFile {
                 let name = result["process"] as? String ?? ""
@@ -168,12 +179,13 @@ final class Monitor: ObservableObject {
             let (gw, ref, result) = await (lan, tcp, server)
             guard !Task.isCancelled, epoch == version, active == recording else { return }
             let tunnel = Self.tunnel(gameAdapter)
-            let waiting = Owners.eligible(ip) && route["busy"] as? Bool == true
+            let waiting = Self.isPublic(ip) && route["busy"] as? Bool == true
             let attempted = testGame && !waiting && route["suspicious"] as? Bool != true
                 && !(tunnel && (result ?? 99) < 1)
             let game = attempted ? result : nil
             pings.append([now, nullable(gw), nullable(ref), nullable(game), active, attempted, ip, version, !router.isEmpty])
             pings.removeAll { now - ($0[0] as? Int64 ?? 0) > 180_000 }
+            if !router.isEmpty { log.check("LAN ms", gw, local: true) }
             guard active else { return }
             log.check("TCP ms", ref)
             if attempted { log.check(ip, game) }
@@ -184,12 +196,15 @@ final class Monitor: ObservableObject {
         }
     }
 
+    private func ratesAt(_ now: Int64) -> TrafficSample? {
+        guard !traffic.paused, let sample = traffic.samples.last,
+              (0...3500).contains(now - milliseconds(sample.timestamp)) else { return nil }
+        return sample
+    }
+
     private func sampleOverview(_ now: Int64) {
         let router = gateway, extra = upstream
-        let rates = traffic.samples.last.flatMap { sample -> TrafficSample? in
-            guard !traffic.paused, (0...3500).contains(now - milliseconds(sample.timestamp)) else { return nil }
-            return sample
-        }
+        let rates = ratesAt(now)
         tlsTask = Task {
             defer { tlsTask = nil }
             async let local = Probes.ping(router)
@@ -249,10 +264,20 @@ final class Monitor: ObservableObject {
         if !ip.isEmpty { trace(ip, game: true) }
     }
 
+    // IPv4-mapped addresses need the same first-hop warning as native IPv4.
+    // Keep this separate from the stricter allow-list for external ASN requests.
+    static func isPublic(_ ip: String) -> Bool {
+        if let bytes = IPv6Address(ip)?.rawValue, bytes.prefix(10).allSatisfy({ $0 == 0 }),
+           bytes[10] == 255, bytes[11] == 255 {
+            return Owners.eligible(bytes.suffix(4).map { String($0) }.joined(separator: "."))
+        }
+        return Owners.eligible(ip)
+    }
+
     static func suspicious(_ hops: [Fields]) -> Bool {
         hops.contains { hop in
             hop["ttl"] as? Int == 1 && (hop["status"] as? String)?.hasPrefix("Достигнут") == true
-                && Owners.eligible(hop["address"] as? String ?? "")
+                && isPublic(hop["address"] as? String ?? "")
         }
     }
 
@@ -289,7 +314,7 @@ final class Monitor: ObservableObject {
                 log.note("ICMP", ip + " · " + error.localizedDescription)
             }
             result["busy"] = false
-            if game { route = result }
+            if game { route = result; lastGameTrace = milliseconds() }
             else { probe = result; showingTrace = false; post?(intel()) }
         }
         if game { gameTask = task } else { traceTask = task }
