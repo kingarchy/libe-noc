@@ -1,21 +1,26 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="banner.svg">
-  <img src="banner-light.svg" alt="LIBE NOC — network diagnostics for gaming on Windows" width="100%">
+  <img src="banner-light.svg" alt="LIBE NOC — network monitoring for Windows and macOS" width="100%">
 </picture>
 
 <p align="center">
   <a href="../README.md">Русский</a> · <strong>English</strong> &nbsp; | &nbsp;
   <strong><a href="https://kingarchy.github.io/libe-noc/">LIBE NOC website</a></strong> ·
-  <strong><a href="https://github.com/kingarchy/libe-noc/releases/latest">Download for Windows x64</a></strong> ·
+  <strong><a href="https://github.com/kingarchy/libe-noc/releases/latest">Windows x64</a></strong> ·
+  <strong><a href="https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.1.0-preview">macOS Preview</a></strong> ·
   <a href="architecture.md">Architecture</a>
 </p>
 
-**LIBE NOC** helps you investigate lag on Windows. Mark the moment a game stutters, then check whether a route change, a traffic gap or a spike in probe latency coincided with it.
+**LIBE NOC** shows how network traffic changes on your computer. Both versions support English and Russian, with light and dark themes.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="shots/en-dark/explorer.png">
-  <img src="shots/en-light/explorer.png" alt="Network Explorer in LIBE NOC with synthetic data" width="100%">
-</picture>
+| Windows 0.10.0 · Windows 10/11 x64 | macOS 0.1.0 Preview · macOS 13+ · Apple Silicon and Intel |
+| --- | --- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="shots/en-dark/explorer.png"><img src="shots/en-light/explorer.png" width="100%" alt="Windows Network Explorer with test data"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="shots/en-dark/mac.png"><img src="shots/en-light/mac.png" width="100%" alt="Mac traffic chart with test data"></picture> |
+| Mark a stutter during a match. Afterwards, check whether a route change, a traffic gap or a spike in gateway latency coincided with it. | Choose an interface to sample receive and transmit rates every second. View up to 15 minutes on the chart and export samples to CSV. |
+
+**macOS Preview limitations.** This build does not include traceroute, automatic game endpoint detection or in-game metrics. It has no Developer ID signature or Apple notarization. [Read the Mac guide](../macOS/README.md).
+
+## Windows interface and setup
 
 <p align="center">
   <em>v0.10.0 · Synthetic data</em> &nbsp; · &nbsp;
@@ -27,9 +32,9 @@
   <a href="demo.gif">GIF v0.9.0</a>
 </p>
 
-Open [`docs/index.html`](index.html) from the extracted ZIP in a browser to preview the app locally. The project page shows all four combinations of Russian or English with a light or dark theme.
+Open [`docs/index.html`](index.html) from the extracted Windows ZIP in a browser to preview the app locally. The project page shows all four combinations of Russian or English with a light or dark theme.
 
-## Start a session
+### Start a session
 
 1. On Windows 10 or 11 x64, install .NET Framework 4.8 and Microsoft Edge WebView2 Runtime if needed.
 2. Extract the [portable ZIP](https://github.com/kingarchy/libe-noc/releases/latest) into a writable folder. Keep all files together. When upgrading, preserve `data/` and `settings.ini`. The experimental 0.10.0 build is unsigned.

@@ -1,21 +1,26 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner.svg">
-  <img src="docs/banner-light.svg" alt="LIBE NOC — диагностика сети для игр на Windows" width="100%">
+  <img src="docs/banner-light.svg" alt="LIBE NOC — мониторинг сети для Windows и macOS" width="100%">
 </picture>
 
 <p align="center">
   <strong>Русский</strong> · <a href="docs/README.en.md">English</a> &nbsp; | &nbsp;
   <strong><a href="https://kingarchy.github.io/libe-noc/">Сайт LIBE NOC</a></strong> ·
-  <strong><a href="https://github.com/kingarchy/libe-noc/releases/latest">Скачать для Windows x64</a></strong> ·
+  <strong><a href="https://github.com/kingarchy/libe-noc/releases/latest">Windows x64</a></strong> ·
+  <strong><a href="https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.1.0-preview">macOS Preview</a></strong> ·
   <a href="docs/architecture.md">Архитектура</a>
 </p>
 
-**LIBE NOC** помогает разобраться, почему игра тормозит. Отметьте момент лага во время матча, а после игры проверьте, что происходило в эти секунды с задержкой до шлюза, входящим трафиком и маршрутом до игрового узла.
+**LIBE NOC** показывает, как меняется сетевой трафик на компьютере. Обе версии поддерживают русский и английский языки, светлую и тёмную темы.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/shots/ru-dark/explorer.png">
-  <img src="docs/shots/ru-light/explorer.png" alt="Карта сети в LIBE NOC на тестовых данных" width="100%">
-</picture>
+| Windows 0.10.0 · Windows 10/11 x64 | macOS 0.1.0 Preview · macOS 13+ · Apple Silicon и Intel |
+| --- | --- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/ru-dark/explorer.png"><img src="docs/shots/ru-light/explorer.png" width="100%" alt="Карта сети в Windows на тестовых данных"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/ru-dark/mac.png"><img src="docs/shots/ru-light/mac.png" width="100%" alt="График трафика на Mac на тестовых данных"></picture> |
+| Отметьте лаг во время матча. После игры сравните задержку до шлюза, входящий трафик и маршрут до игрового узла в момент сбоя. | Выберите интерфейс, чтобы следить за скоростью приёма и передачи каждую секунду. На графике доступно до 15 минут истории. Сохраните измерения в CSV. |
+
+**Ограничения macOS Preview.** В этой сборке пока нет трассировки, автоопределения игрового узла и игровых метрик. Она не подписана сертификатом Developer ID и не прошла проверку Apple для распространения. [Подробнее о версии для Mac](macOS/README.md).
+
+## Windows · интерфейс и запуск
 
 <p align="center">
   <em>v0.10.0 · Тестовые данные</em> &nbsp; · &nbsp;
@@ -27,9 +32,9 @@
   <a href="docs/demo.gif">GIF v0.9.0</a>
 </p>
 
-Чтобы посмотреть интерфейс без запуска программы, откройте [`docs/index.html`](docs/index.html) из распакованного ZIP в браузере. На локальной странице проекта можно посмотреть демо на русском и английском языках, в светлой и тёмной темах.
+Чтобы посмотреть интерфейс без запуска программы, откройте [`docs/index.html`](docs/index.html) из распакованного ZIP для Windows в браузере. На локальной странице проекта можно посмотреть демо на русском и английском языках, в светлой и тёмной темах.
 
-## Первый запуск
+### Первый запуск
 
 1. Скачайте ZIP со [страницы релизов](https://github.com/kingarchy/libe-noc/releases/latest). Для Windows 10 или 11 x64 нужны .NET Framework 4.8 и Microsoft Edge WebView2 Runtime.
 2. Распакуйте все файлы в одну папку с правом записи. При обновлении сохраните `data/` и `settings.ini`. Экспериментальная версия 0.10.0 распространяется без цифровой подписи.
