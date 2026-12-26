@@ -6,10 +6,10 @@ public enum LocalInterfaces {
     public static func read() throws -> [InterfaceTotals] {
         var rows: [InterfaceTotals] = []
         let error = withUnsafeMutablePointer(to: &rows) { pointer in
-            noc_read_counters(pointer) { context, name, index, rx, tx in
+            noc_read_counters(pointer) { context, name, index, rx, tx, speed in
                 guard let context, let name else { return }
                 context.assumingMemoryBound(to: [InterfaceTotals].self).pointee.append(
-                    InterfaceTotals(name: String(cString: name), index: index, rx: rx, tx: tx)
+                    InterfaceTotals(name: String(cString: name), index: index, rx: rx, tx: tx, bitsPerSecond: speed)
                 )
             }
         }

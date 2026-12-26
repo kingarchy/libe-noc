@@ -58,7 +58,8 @@ static int parse_snapshot(const unsigned char *cursor, size_t remaining,
         char name[IFNAMSIZ];
         memcpy(name, link + offset, count);
         name[count] = '\0';
-        visit(context, name, info.ifm_index, info.ifm_data.ifi_ibytes, info.ifm_data.ifi_obytes);
+        visit(context, name, info.ifm_index, info.ifm_data.ifi_ibytes, info.ifm_data.ifi_obytes,
+              info.ifm_data.ifi_baudrate);
     }
     return 0;
 }

@@ -28,6 +28,7 @@ xcrun lipo "$binary" -verify_arch arm64 x86_64
 
 cp packaging/Info.plist "$contents/Info.plist"
 plutil -lint "$contents/Info.plist"
+cp ../dashboard.html "$resources/dashboard.html"
 cp ../LICENSE "$resources/LICENSE"
 swift packaging/icon.swift "$stage/AppIcon.iconset"
 iconutil -c icns "$stage/AppIcon.iconset" -o "$resources/AppIcon.icns"
