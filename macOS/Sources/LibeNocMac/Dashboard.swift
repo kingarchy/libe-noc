@@ -73,7 +73,7 @@ struct Dashboard: View {
                 .background(mint.opacity(0.13), in: RoundedRectangle(cornerRadius: 13))
             VStack(alignment: .leading, spacing: 3) {
                 Text("LIBE / NOC").font(.system(size: 21, weight: .bold))
-                Text("macOS  ·  0.1.0 PREVIEW").font(.system(size: 11, design: .monospaced)).foregroundStyle(muted)
+                Text("macOS  ·  0.2.0 PREVIEW").font(.system(size: 11, design: .monospaced)).foregroundStyle(muted)
             }
             Spacer()
             HStack(spacing: 2) {

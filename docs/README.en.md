@@ -7,18 +7,18 @@
   <a href="../README.md">Русский</a> · <strong>English</strong> &nbsp; | &nbsp;
   <strong><a href="https://kingarchy.github.io/libe-noc/">LIBE NOC website</a></strong> ·
   <strong><a href="https://github.com/kingarchy/libe-noc/releases/latest">Windows x64</a></strong> ·
-  <strong><a href="https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.1.0-preview">macOS Preview</a></strong> ·
+  <strong><a href="https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.2.0-preview">macOS Preview</a></strong> ·
   <a href="architecture.md">Architecture</a>
 </p>
 
 **LIBE NOC** shows how network traffic changes on your computer. Both versions support English and Russian, with light and dark themes.
 
-| Windows 0.10.0 · Windows 10/11 x64 | macOS 0.1.0 Preview · macOS 13+ · Apple Silicon and Intel |
+| Windows 0.10.0 · Windows 10/11 x64 | macOS 0.2.0 Preview · macOS 13+ · Apple Silicon and Intel |
 | --- | --- |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="shots/en-dark/explorer.png"><img src="shots/en-light/explorer.png" width="100%" alt="Windows Network Explorer with test data"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="shots/en-dark/mac.png"><img src="shots/en-light/mac.png" width="100%" alt="Mac traffic chart with test data"></picture> |
-| Mark a stutter during a match. Afterwards, check whether a route change, a traffic gap or a spike in gateway latency coincided with it. | Choose an interface to sample receive and transmit rates every second. View up to 15 minutes on the chart and export samples to CSV. |
+| Mark a stutter during a match. Afterwards, check whether a route change, a traffic gap or a spike in gateway latency coincided with it. | Trace routes, mark lag spikes and compare sessions. Switch to the compact traffic view for live rates and CSV export. |
 
-**macOS Preview limitations.** This build does not include traceroute, automatic game endpoint detection or in-game metrics. It has no Developer ID signature or Apple notarization. [Read the Mac guide](../macOS/README.md).
+**macOS Preview limitations.** Auto-detection requires a single visible connected UDP peer. Packet gaps are unavailable. Game metrics require a telemetry CSV. It has no Developer ID signature or Apple notarization. [Read the Mac guide](../macOS/README.md).
 
 ## Windows interface and setup
 

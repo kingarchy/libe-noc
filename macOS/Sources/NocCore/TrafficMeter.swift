@@ -5,12 +5,14 @@ public struct InterfaceTotals: Equatable, Sendable {
     public let index: UInt32
     public let rx: UInt64
     public let tx: UInt64
+    public let bitsPerSecond: UInt64
 
-    public init(name: String, index: UInt32, rx: UInt64, tx: UInt64) {
+    public init(name: String, index: UInt32, rx: UInt64, tx: UInt64, bitsPerSecond: UInt64 = 0) {
         self.name = name
         self.index = index
         self.rx = rx
         self.tx = tx
+        self.bitsPerSecond = bitsPerSecond
     }
 }
 

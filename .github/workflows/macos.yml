@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['macOS/**', '.github/workflows/macos.yml']
+    paths: ['macOS/**', 'dashboard.html', '.github/workflows/macos.yml']
   pull_request:
-    paths: ['macOS/**', '.github/workflows/macos.yml']
+    paths: ['macOS/**', 'dashboard.html', '.github/workflows/macos.yml']
 
 permissions:
   contents: read

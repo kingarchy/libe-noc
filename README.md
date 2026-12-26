@@ -7,18 +7,18 @@
   <strong>Русский</strong> · <a href="docs/README.en.md">English</a> &nbsp; | &nbsp;
   <strong><a href="https://kingarchy.github.io/libe-noc/">Сайт LIBE NOC</a></strong> ·
   <strong><a href="https://github.com/kingarchy/libe-noc/releases/latest">Windows x64</a></strong> ·
-  <strong><a href="https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.1.0-preview">macOS Preview</a></strong> ·
+  <strong><a href="https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.2.0-preview">macOS Preview</a></strong> ·
   <a href="docs/architecture.md">Архитектура</a>
 </p>
 
 **LIBE NOC** показывает, как меняется сетевой трафик на компьютере. Обе версии поддерживают русский и английский языки, светлую и тёмную темы.
 
-| Windows 0.10.0 · Windows 10/11 x64 | macOS 0.1.0 Preview · macOS 13+ · Apple Silicon и Intel |
+| Windows 0.10.0 · Windows 10/11 x64 | macOS 0.2.0 Preview · macOS 13+ · Apple Silicon и Intel |
 | --- | --- |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/ru-dark/explorer.png"><img src="docs/shots/ru-light/explorer.png" width="100%" alt="Карта сети в Windows на тестовых данных"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/ru-dark/mac.png"><img src="docs/shots/ru-light/mac.png" width="100%" alt="График трафика на Mac на тестовых данных"></picture> |
-| Отметьте лаг во время матча. После игры сравните задержку до шлюза, входящий трафик и маршрут до игрового узла в момент сбоя. | Выберите интерфейс, чтобы следить за скоростью приёма и передачи каждую секунду. На графике доступно до 15 минут истории. Сохраните измерения в CSV. |
+| Отметьте лаг во время матча. После игры сравните задержку до шлюза, входящий трафик и маршрут до игрового узла в момент сбоя. | Стройте карту сети, отмечайте лаги и сравнивайте сеансы. В компактном режиме доступны график трафика и экспорт CSV. |
 
-**Ограничения macOS Preview.** В этой сборке пока нет трассировки, автоопределения игрового узла и игровых метрик. Она не подписана сертификатом Developer ID и не прошла проверку Apple для распространения. [Подробнее о версии для Mac](macOS/README.md).
+**Ограничения macOS Preview.** Автопоиск требует одного видимого подключённого UDP-узла. Интервалы между пакетами недоступны. Для игровых метрик нужен CSV из игры. Она не подписана сертификатом Developer ID и не прошла проверку Apple для распространения. [Подробнее о версии для Mac](macOS/README.md).
 
 ## Windows · интерфейс и запуск
 
