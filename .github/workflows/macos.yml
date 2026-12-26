@@ -1,0 +1,39 @@
+name: macOS preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'feature/macos-*']
+    paths: ['macOS/**', '.github/workflows/macos.yml']
+  pull_request:
+    paths: ['macOS/**', '.github/workflows/macos.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: macOS
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test rates, interface counters and dashboard
+        run: |
+          swift --version
+          swift test
+      - name: Package Apple Silicon and Intel
+        run: bash package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LIBE-NOC-macOS-universal
+          path: macOS/dist/LIBE-NOC-macOS-universal.zip*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-previews
+          path: macOS/.build/previews/
+          if-no-files-found: error
