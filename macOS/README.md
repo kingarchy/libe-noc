@@ -1,10 +1,10 @@
 # LIBE NOC for Mac
 
-[Русский](#русский) · [English](#english) · [Скачать 0.1.0 Preview / Download 0.1.0 Preview](https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.1.0-preview) · [Сайт / Website](https://kingarchy.github.io/libe-noc/#mac) · [Windows](https://github.com/kingarchy/libe-noc/releases/latest)
+[Русский](#русский) · [English](#english) · [Скачать 0.2.0 Preview / Download 0.2.0 Preview](https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.2.0-preview) · [Сайт / Website](https://kingarchy.github.io/libe-noc/#mac) · [Windows](https://github.com/kingarchy/libe-noc/releases/latest)
 
 ## Русский
 
-**macOS 13+ · Apple Silicon и Intel.** Опубликованная **0.1.0 Preview** показывает трафик и экспортирует CSV. Полная панель с трассировкой и игровыми сеансами разрабатывается в **0.2.0**. Для её проверки [соберите эту версию из исходников](#build).
+**macOS 13+ · Apple Silicon и Intel.** В **0.2.0 Preview** появились карта сети, диагностика и архив игровых сеансов. На снимке ниже показан компактный режим «Трафик».
 
 Распакуйте `LIBE-NOC-macOS-universal.zip` и откройте `LIBE NOC.app`. Сборка имеет локальную подпись ad hoc. Сертификата Developer ID и нотариализации Apple нет, поэтому macOS может заблокировать запуск.
 
@@ -29,7 +29,7 @@
 
 ### Сравнение с Windows
 
-| Возможность | Windows 0.10.0 | macOS 0.2.0 в разработке |
+| Возможность | Windows 0.10.0 | macOS 0.2.0 Preview |
 | --- | --- | --- |
 | Панель | WebView2, русский и английский, обе темы | Та же панель в WKWebView и отдельный компактный монитор |
 | Маршруты и события | Карта, диагностика, журнал, VPN/TUN | Системная трассировка, таблицы ARP/NDP, предупреждения и журнал. VPN оценивается по маршрутам и именам интерфейсов |
@@ -47,7 +47,7 @@
 
 ## English
 
-**macOS 13+ · Apple Silicon and Intel.** The published **0.1.0 Preview** monitors interface traffic and exports CSV. The full dashboard with traceroute and game sessions is in development for **0.2.0**. [Build this version from source](#build) to try it.
+**macOS 13+ · Apple Silicon and Intel.** **0.2.0 Preview** adds network mapping, diagnostics and saved game sessions. The screenshot below shows the compact Traffic view.
 
 Unpack `LIBE-NOC-macOS-universal.zip` and open `LIBE NOC.app`. The app has an ad hoc signature only, without Developer ID or Apple notarization. macOS may block it.
 
@@ -72,7 +72,7 @@ Click **Mark lag** during a slowdown, then **Stop session** after playing. In **
 
 ### Windows comparison
 
-| Feature | Windows 0.10.0 | macOS 0.2.0 in development |
+| Feature | Windows 0.10.0 | macOS 0.2.0 Preview |
 | --- | --- | --- |
 | Dashboard | WebView2, English and Russian, both themes | Shared dashboard in WKWebView and a separate compact monitor |
 | Routes and events | Network Explorer, Network Detective, Blackbox, VPN/TUN | System traceroute, ARP/NDP tables, alerts and event log. VPN detection relies on routes and interface names |

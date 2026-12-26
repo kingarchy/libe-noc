@@ -14,7 +14,7 @@ async function test(){
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     const project = 'https://github.com/kingarchy/libe-noc/releases/';
     assert.equal(await page.locator('.download').getAttribute('href'),project+'latest');
-    assert.equal(await page.locator('.mac-download').getAttribute('href'),project+'tag/macOS-0.1.0-preview');
+    assert.equal(await page.locator('.mac-download').getAttribute('href'),project+'tag/macOS-0.2.0-preview');
     const language = lang=>page.click('#languages [value='+lang+']');
     const theme = ()=>page.locator('html').getAttribute('data-theme');
     assert.equal(await theme(),'dark');

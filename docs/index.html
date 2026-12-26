@@ -30,7 +30,7 @@
       <div>
         <small data-en="Network monitor  /  Windows + macOS">Мониторинг сети  /  Windows + macOS</small>
         <h1 data-en="What’s happening on your network?">Что происходит с твоей сетью?</h1>
-        <p data-en="On Windows, match lag spikes to route changes and probe latency. On Mac, track incoming and outgoing traffic on a network interface as it happens.">На Windows сопоставляй игровые лаги с изменениями маршрута и задержки. На Mac следи за скоростью приёма и передачи данных на выбранном интерфейсе.</p>
+        <p data-en="On Windows and Mac, trace your route, mark lag spikes and compare game sessions.">На Windows и Mac строй карту сети, отмечай лаги и сравнивай игровые сеансы.</p>
       </div>
       <div class="action">
         <div>
@@ -41,7 +41,7 @@
           <div class="requirements"><span>Windows 10 / 11 · x64</span><a href="#start" data-en="Setup ↓">Первый запуск ↓</a></div>
         </div>
         <div>
-          <a class="platform mac-download" href="https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.1.0-preview">
+          <a class="platform mac-download" href="https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.2.0-preview">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M4 16h16l3 3H1z"/></svg>
             <span data-en="Download macOS Preview">Скачать macOS Preview</span><span aria-hidden="true">↗</span>
           </a>
@@ -90,8 +90,8 @@
     </aside>
     <section id="mac" aria-labelledby="macTitle">
       <div class="caption">
-        <h2 id="macTitle" data-en="Traffic monitor for Mac">Мониторинг трафика на Mac</h2>
-        <span data-en="Preview 0.1.0 · Test data">Preview 0.1.0 · Тестовые данные</span>
+        <h2 id="macTitle" data-en="Network diagnostics for Mac">Диагностика сети на Mac</h2>
+        <span data-en="Preview 0.2.0 · Test data">Preview 0.2.0 · Тестовые данные</span>
       </div>
       <div class="mac-layout">
         <button class="zoom" id="macZoom" aria-haspopup="dialog">
@@ -100,10 +100,10 @@
         </button>
         <div class="mac-copy">
           <small>macOS 13+ · Apple Silicon / Intel</small>
-          <h3 data-en="One interface, two rates">Один интерфейс, две скорости</h3>
-          <p data-en="Choose a network interface to see its total receive (RX) and transmit (TX) rates every second. The preview does not trace routes or measure game traffic separately.">Выбери сетевой интерфейс. Раз в секунду LIBE NOC покажет общую скорость приёма (RX) и передачи (TX). В Preview пока нет трассировки и отдельных игровых показателей.</p>
-          <p data-en="View the last 1, 5 or 15 minutes. Pause the graph or export the samples to CSV.">Посмотри график за 1, 5 или 15 минут. Его можно поставить на паузу, а данные сохранить в CSV.</p>
-          <a class="mac-link" href="https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.1.0-preview" data-en="Get macOS Preview on GitHub ↗">Скачать macOS Preview на GitHub ↗</a>
+          <h3 data-en="From lag marker to route">От отметки лага к маршруту</h3>
+          <p data-en="Start a session, mark a lag spike and check the route and gateway latency around it. Background probes are off at launch.">Начни сеанс, отметь лаг и проверь, как в этот момент менялись маршрут и задержка до шлюза. При запуске фоновые пробы выключены.</p>
+          <p data-en="In Traffic, view the last 1, 5 or 15 minutes. Pause the graph or export the samples to CSV.">В режиме «Трафик» посмотри график за 1, 5 или 15 минут. Его можно поставить на паузу, а данные сохранить в CSV.</p>
+          <a class="mac-link" href="https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.2.0-preview" data-en="Get macOS Preview on GitHub ↗">Скачать macOS Preview на GitHub ↗</a>
           <p class="notice" data-en="This preview has no Developer ID signature or Apple notarization.">Это предварительная сборка без подписи Developer ID и нотариального заверения Apple.</p>
         </div>
       </div>
