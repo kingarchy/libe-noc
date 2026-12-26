@@ -395,7 +395,7 @@ final class Recordings {
             try data.write(to: file(id), options: .atomic)
             lastSave = clock()
             saveError = nil
-            let old = files().filter { $0 != file(id) }.dropFirst(Self.maxFiles - 1)
+            let old = files().filter { $0.lastPathComponent != id + ".jsonl" }.dropFirst(Self.maxFiles - 1)
             for url in old { try fm.removeItem(at: url) }
         } catch { saveError = error }
     }
@@ -418,8 +418,11 @@ final class Recordings {
     func load(_ id: String) throws -> [String: Any] {
         guard valid(id) else { throw CocoaError(.fileReadNoSuchFile) }
         if id == self.id && startTime != 0 { return report() }
-        let url = file(id)
-        guard regular(url), files().contains(url) else { throw CocoaError(.fileReadNoSuchFile) }
+        // Directory enumeration can return a URL relative to its containing
+        // directory. Use that exact regular file, matching the validated basename.
+        guard let url = files().first(where: { $0.lastPathComponent == id + ".jsonl" }) else {
+            throw CocoaError(.fileReadNoSuchFile)
+        }
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
         guard let data = try handle.read(upToCount: Self.maxBytes + 1), data.count <= Self.maxBytes,

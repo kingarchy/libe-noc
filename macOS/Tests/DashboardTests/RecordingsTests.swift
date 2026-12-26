@@ -121,6 +121,22 @@ final class RecordingsTests: XCTestCase {
         XCTAssertFalse(findings.contains { $0.contains("UDP") })
     }
 
+    func testReopenedSessionKeepsGameAndSystemAdaptersSeparate() throws {
+        let start = begin
+        let archive = Recordings(directory: directory, clock: { start })
+        archive.start(target: destination)
+        archive.sample(time: begin, gateway: 1, reference: 10, game: 42, attempted: true,
+                       epoch: 1, target: destination, adapter: "utun4", tunnel: true,
+                       flow: [:], telemetry: nil, defaultAdapter: "en0")
+        archive.stop()
+        let reopened = Recordings(directory: directory)
+        let report = try reopened.load(archive.id)
+        let segment = try XCTUnwrap((report["routeSegments"] as? [Object])?.first)
+        XCTAssertEqual(segment["adapter"] as? String, "utun4")
+        XCTAssertEqual(segment["defaultAdapter"] as? String, "en0")
+        XCTAssertEqual(segment["tun"] as? Bool, true)
+    }
+
     func testIndependentReportsAndInterruptedRecording() throws {
         var now = begin
         let archive = Recordings(directory: directory, clock: { now })
