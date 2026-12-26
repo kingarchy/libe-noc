@@ -2,7 +2,7 @@ name: macOS preview
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'feature/macos-*']
+    branches: [main]
     paths: ['macOS/**', '.github/workflows/macos.yml']
   pull_request:
     paths: ['macOS/**', '.github/workflows/macos.yml']
@@ -27,6 +27,18 @@ jobs:
           swift test
       - name: Package Apple Silicon and Intel
         run: bash package.sh
+      - name: Verify the archived app starts
+        run: |
+          mkdir -p .build/unpacked
+          ditto -x -k dist/LIBE-NOC-macOS-universal.zip .build/unpacked
+          app=".build/unpacked/LIBE NOC.app"
+          codesign --verify --strict "$app"
+          "$app/Contents/MacOS/LibeNocMac" &
+          pid=$!
+          sleep 6
+          kill -0 "$pid"
+          kill -TERM "$pid"
+          wait "$pid" || test "$?" -eq 143
       - uses: actions/upload-artifact@v4
         with:
           name: LIBE-NOC-macOS-universal

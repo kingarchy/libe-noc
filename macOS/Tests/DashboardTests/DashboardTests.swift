@@ -5,6 +5,18 @@ import NocCore
 @testable import LibeNocMac
 
 final class DashboardTests: XCTestCase {
+    func testSleepDoesNotInflateRate() {
+        var session = TrafficSession()
+        for i in 0...2 {
+            let totals = InterfaceTotals(name: "demo0", index: 1, rx: UInt64(i * 500_000), tx: 0)
+            session.update([totals], preferred: "", uptime: Double(i),
+                           now: Date(timeIntervalSince1970: [0.0, 3600.0, 3601.0][i]))
+        }
+        XCTAssertEqual(session.samples.count, 2)
+        XCTAssertNil(session.samples.first?.rxMbps)
+        XCTAssertEqual(session.samples.last?.rxMbps, 4)
+    }
+
     func testPauseDisconnectAndSwitch() {
         var session = TrafficSession()
         func tick(_ second: Int, up: Bool = true) {

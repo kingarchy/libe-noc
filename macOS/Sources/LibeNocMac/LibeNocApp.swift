@@ -97,9 +97,14 @@ struct TrafficSession {
         // Retain a selected but disconnected adapter. Never combine two devices in one export.
         let current = totals?.first { $0.name == name }
         unavailable = current == nil
-        let sample = meter.record(current, uptime: uptime, timestamp: now)
         guard !name.isEmpty else { return }
-        if let last = samples.last, last.timestamp >= now { samples.removeAll() }
+        // systemUptime may exclude sleep. Never charge the whole gap to a short interval.
+        if let last = samples.last {
+            let elapsed = now.timeIntervalSince(last.timestamp)
+            if elapsed <= 0 || elapsed > 5 { meter.reset() }
+            if elapsed <= 0 { samples.removeAll() }
+        }
+        let sample = meter.record(current, uptime: uptime, timestamp: now)
         samples.removeAll { now.timeIntervalSince($0.timestamp) >= 900 }
         samples.append(sample)
         if samples.count > 900 { samples.removeFirst(samples.count - 900) }
