@@ -10,6 +10,8 @@ Copy-Item "$Sdk/build/native/x64/WebView2Loader.dll" $stage
 Copy-Item "$Sdk/LICENSE.txt" "$stage/WebView2-LICENSE.txt"
 Copy-Item "$Sdk/NOTICE.txt" "$stage/WebView2-NOTICE.txt"
 Copy-Item LICENSE,README.md,CHANGELOG.md $stage
+New-Item -ItemType Directory "$stage/macOS" | Out-Null
+Copy-Item macOS/README.md "$stage/macOS" -ErrorAction Stop
 # Only ship the documented, static preview assets.
 $docs = Join-Path $stage 'docs'
 New-Item -ItemType Directory $docs | Out-Null
@@ -19,7 +21,7 @@ foreach ($file in 'README.en.md','architecture.md','banner.svg','banner-light.sv
 foreach ($variant in 'ru-dark','ru-light','en-dark','en-light') {
     $out = Join-Path $docs "shots/$variant"
     New-Item -ItemType Directory -Force $out | Out-Null
-    foreach ($shot in 'explorer','node','filtered','detective','blackbox') {
+    foreach ($shot in 'explorer','node','filtered','detective','blackbox','mac') {
         Copy-Item "docs/shots/$variant/$shot.png" $out -ErrorAction Stop
     }
 }

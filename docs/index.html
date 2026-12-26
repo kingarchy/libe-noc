@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <title>LIBE NOC · Windows</title>
+  <title>LIBE NOC · Windows &amp; macOS</title>
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
 </head>
@@ -28,18 +28,30 @@
   <main class="wrap">
     <section class="intro">
       <div>
-        <small data-en="Network diagnostics  /  Windows x64">Диагностика сети  /  Windows x64</small>
-        <h1 data-en="What changed when the game lagged?">Что изменилось в сети в момент лага?</h1>
-        <p data-en="Mark a stutter while you play. After the match, line up that moment with route changes, traffic and probe latency.">Отметь лаг во время игры. После матча посмотри, как в этот момент менялись маршрут, трафик и время ответа на сетевые пробы.</p>
+        <small data-en="Network monitor  /  Windows + macOS">Мониторинг сети  /  Windows + macOS</small>
+        <h1 data-en="What’s happening on your network?">Что происходит с твоей сетью?</h1>
+        <p data-en="On Windows, match lag spikes to route changes and probe latency. On Mac, track incoming and outgoing traffic on a network interface as it happens.">На Windows сопоставляй игровые лаги с изменениями маршрута и задержки. На Mac следи за скоростью приёма и передачи данных на выбранном интерфейсе.</p>
       </div>
       <div class="action">
-        <a class="download" href="https://github.com/kingarchy/libe-noc/releases/latest"><span data-en="Download from GitHub">Скачать на GitHub</span><span aria-hidden="true">↗</span></a>
-        <a href="#start" data-en="System requirements and setup ↓">Требования и запуск ↓</a>
+        <div>
+          <a class="platform download" href="https://github.com/kingarchy/libe-noc/releases/latest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8"/></svg>
+            <span data-en="Download for Windows">Скачать для Windows</span><span aria-hidden="true">↗</span>
+          </a>
+          <div class="requirements"><span>Windows 10 / 11 · x64</span><a href="#start" data-en="Setup ↓">Первый запуск ↓</a></div>
+        </div>
+        <div>
+          <a class="platform mac-download" href="https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.1.0-preview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M4 16h16l3 3H1z"/></svg>
+            <span data-en="Download macOS Preview">Скачать macOS Preview</span><span aria-hidden="true">↗</span>
+          </a>
+          <div class="requirements"><span>macOS 13+ · Apple Silicon / Intel</span><a href="#mac" data-en="Features ↓">Обзор ↓</a></div>
+        </div>
       </div>
     </section>
     <section aria-labelledby="galleryTitle" id="gallery">
       <div class="caption">
-        <h2 id="galleryTitle" data-en="Explore the app">Интерфейс</h2>
+        <h2 id="galleryTitle" data-en="Game diagnostics on Windows">Диагностика игр на Windows</h2>
         <span data-en="v0.10.0 · Test data">v0.10.0 · Тестовые данные</span>
       </div>
       <div class="viewer">
@@ -50,7 +62,7 @@
           <button value="detective" aria-pressed="false" data-en="Alerts">Аномалии</button>
           <button value="blackbox" aria-pressed="false" data-en="Timeline">Журнал</button>
         </div>
-        <button id="zoom" aria-haspopup="dialog">
+        <button class="zoom" id="zoom" aria-haspopup="dialog">
           <img src="shots/ru-dark/explorer.png" width="1440" height="900" alt="Карта сети">
           <span data-en="Enlarge ⤢">Увеличить ⤢</span>
         </button>
@@ -64,7 +76,7 @@
     </section>
     <section id="start">
       <small>Windows 10 / 11 · x64</small>
-      <h2 data-en="Your first session">Первый сеанс</h2>
+      <h2 data-en="Your first Windows session">Первый сеанс на Windows</h2>
       <ol>
         <li><h3 data-en="Extract the ZIP">Распакуй ZIP</h3><p data-en="Choose a writable folder and keep the files together. You’ll need .NET Framework 4.8 and Microsoft Edge WebView2 Runtime. The experimental 0.10.0 build is unsigned.">Выбери папку с правом записи и оставь все файлы вместе. Понадобятся .NET Framework 4.8 и Microsoft Edge WebView2 Runtime. У экспериментальной сборки 0.10.0 нет цифровой подписи.</p></li>
         <li><h3 data-en="Choose a target">Выбери цель</h3><p data-en="Trace an authorized IP or domain in Network Explorer with standard privileges. To detect game traffic automatically, run LIBE-NOC.exe as administrator, start a session and switch to the game.">Для трассировки разрешённого IP или домена на вкладке «Карта сети» хватит обычных прав. Для автоопределения игрового трафика запусти LIBE-NOC.exe от имени администратора, начни сеанс и переключись в игру.</p></li>
@@ -76,6 +88,26 @@
       <p data-en="ICMP and TCP probes cannot establish in-game UDP latency or packet loss. A silent hop may filter probes. The detected game endpoint may be a relay. Simultaneous events alone cannot explain a lag spike.">Пробы ICMP и TCP не показывают задержку и потери игровых UDP-пакетов. Узел может фильтровать пробы, а обнаруженный игровой адрес может принадлежать ретранслятору. Совпадение событий по времени не доказывает причину лага.</p>
       <p data-en="Records stay in the local data/ folder. Optional RIPEstat queries send eligible public route IPs over HTTPS. This setting is off by default.">Записи остаются на компьютере в папке data/. Если включить запросы к RIPEstat, приложение передаст сервису подходящие публичные IP-адреса маршрута по HTTPS. По умолчанию эта функция выключена.</p>
     </aside>
+    <section id="mac" aria-labelledby="macTitle">
+      <div class="caption">
+        <h2 id="macTitle" data-en="Traffic monitor for Mac">Мониторинг трафика на Mac</h2>
+        <span data-en="Preview 0.1.0 · Test data">Preview 0.1.0 · Тестовые данные</span>
+      </div>
+      <div class="mac-layout">
+        <button class="zoom" id="macZoom" aria-haspopup="dialog">
+          <img src="shots/ru-dark/mac.png" width="2000" height="1320" alt="График приёма и передачи данных на Mac">
+          <span data-en="Enlarge ⤢">Увеличить ⤢</span>
+        </button>
+        <div class="mac-copy">
+          <small>macOS 13+ · Apple Silicon / Intel</small>
+          <h3 data-en="One interface, two rates">Один интерфейс, две скорости</h3>
+          <p data-en="Choose a network interface to see its total receive (RX) and transmit (TX) rates every second. The preview does not trace routes or measure game traffic separately.">Выбери сетевой интерфейс. Раз в секунду LIBE NOC покажет общую скорость приёма (RX) и передачи (TX). В Preview пока нет трассировки и отдельных игровых показателей.</p>
+          <p data-en="View the last 1, 5 or 15 minutes. Pause the graph or export the samples to CSV.">Посмотри график за 1, 5 или 15 минут. Его можно поставить на паузу, а данные сохранить в CSV.</p>
+          <a class="mac-link" href="https://github.com/kingarchy/libe-noc/releases/tag/macOS-0.1.0-preview" data-en="Get macOS Preview on GitHub ↗">Скачать macOS Preview на GitHub ↗</a>
+          <p class="notice" data-en="This preview has no Developer ID signature or Apple notarization.">Это предварительная сборка без подписи Developer ID и нотариального заверения Apple.</p>
+        </div>
+      </div>
+    </section>
   </main>
   <footer class="wrap">
     <strong>LIBE / NOC</strong>

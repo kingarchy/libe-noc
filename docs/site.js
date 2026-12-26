@@ -33,7 +33,9 @@ function renderTheme() {
   themeButton.title = label;
   themeButton.setAttribute("aria-label", label);
   one("#theme span").textContent = label;
-  updateImage();
+  one("#macZoom img").src = screenshot("mac");
+  one("#macZoom img").alt = t("Приём и передача данных на Mac · тестовые данные", "Mac receive and transmit rates · test data");
+  updateWindowsImage();
 }
 themeButton.onclick = () => {
   theme = root.dataset.theme === "dark" ? "light" : "dark";
@@ -54,24 +56,44 @@ function show(index) {
   current = (index + views.length) % views.length;
   const view = views[current];
   views.forEach(button => button.setAttribute("aria-pressed", String(button === view)));
-  updateImage();
+  updateWindowsImage();
   one("#counter").textContent = "0" + (current + 1) + " / 0" + views.length;
   one("#description").textContent = t(...descriptions[current]);
-  one("#shotTitle").textContent = view.textContent;
+}
+
+function screenshot(name) {
+  return "shots/" + language + "-" + root.dataset.theme + "/" + name + ".png";
+}
+
+function updateWindowsImage() {
+  const view = views[current];
+  const image = one("#zoom img");
+  image.src = screenshot(view.value);
+  image.alt = view.textContent + t(" — тестовые данные", " — test data");
+  if (dialog.open) updateDialog();
+}
+
+function updateDialog() {
+  const mac = dialog.dataset.platform === "mac";
+  const source = one(mac ? "#macZoom img" : "#zoom img");
+  const target = one("dialog img");
+  target.src = source.getAttribute("src");
+  target.alt = source.alt;
+  target.width = source.getAttribute("width");
+  target.height = source.getAttribute("height");
+  one("#shotTitle").textContent = mac ? one("#macTitle").textContent : views[current].textContent;
   one(".scroll").scrollTo(0, 0);
 }
 
-function updateImage() {
-  const view = views[current];
-  all("img").forEach(image => {
-    image.src = "shots/" + language + "-" + root.dataset.theme + "/" + view.value + ".png";
-    image.alt = view.textContent + t(" — тестовые данные", " — test data");
-  });
+function enlarge(platform) {
+  dialog.dataset.platform = platform;
+  updateDialog();
+  dialog.showModal();
 }
 
 function translate() {
   root.lang = language;
-  document.title = "LIBE NOC · " + t("Диагностика сети для игр", "Network diagnostics for gaming");
+  document.title = "LIBE NOC · " + t("Мониторинг сети на Windows и macOS", "Network monitoring for Windows and macOS");
   translated.forEach(element => { element.textContent = t(element.dataset.ru, element.dataset.en); });
   all("#languages button").forEach(button => button.setAttribute("aria-pressed", String(button.value === language)));
   all(".prev").forEach(button => button.setAttribute("aria-label", t("Предыдущий снимок", "Previous screenshot")));
@@ -98,7 +120,8 @@ views.forEach((button, index) => {
 });
 all(".prev").forEach(button => { button.onclick = () => show(current - 1); });
 all(".next").forEach(button => { button.onclick = () => show(current + 1); });
-one("#zoom").onclick = () => dialog.showModal();
+one("#zoom").onclick = () => enlarge("windows");
+one("#macZoom").onclick = () => enlarge("mac");
 one("#close").onclick = () => dialog.close();
 dialog.onclick = event => {
   if (event.target === dialog) dialog.close();

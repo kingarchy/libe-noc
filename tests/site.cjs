@@ -12,6 +12,9 @@ async function test(){
     page.on('pageerror',err=>errors.push(err.message));
     page.on('request',req=>{if(!req.url().startsWith('file:')) errors.push(req.url());});
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
+    const project = 'https://github.com/kingarchy/libe-noc/releases/';
+    assert.equal(await page.locator('.download').getAttribute('href'),project+'latest');
+    assert.equal(await page.locator('.mac-download').getAttribute('href'),project+'tag/macOS-0.1.0-preview');
     const language = lang=>page.click('#languages [value='+lang+']');
     const theme = ()=>page.locator('html').getAttribute('data-theme');
     assert.equal(await theme(),'dark');
@@ -37,6 +40,13 @@ async function test(){
           assert.equal(await page.locator('#zoom img').getAttribute('src'),
             'shots/'+lang+'-'+mode+'/'+await btn.getAttribute('value')+'.png');
         }
+        const mac = 'shots/'+lang+'-'+mode+'/mac.png';
+        await page.locator('#macZoom img').evaluate(img=>img.decode());
+        assert.equal(await page.locator('#macZoom img').getAttribute('src'),mac);
+        await page.click('#macZoom');
+        assert.equal(await page.locator('dialog img').getAttribute('src'),mac);
+        assert(!await page.locator('dialog .next').isVisible());
+        await page.keyboard.press('Escape');
       }
     }
     await page.click('#zoom');
